@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>tradeid777 / gleb — TON NFT Showcase</title>
+  <style>
+    :root { --bg:#06070b; --card:rgba(19,22,35,0.88); --border:rgba(255,255,255,0.11); --cyan:#00e5ff; --purple:#9d4edd; --gold:#ffd166; --text:#f3f5f9; --muted:#8f98b2; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:16px 14px 95px; overflow-x:hidden; }
+    .bg-mesh { position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(circle at 15% 10%,rgba(0,229,255,0.16),transparent 40%),radial-gradient(circle at 85% 30%,rgba(157,78,221,0.18),transparent 45%),radial-gradient(circle at 50% 90%,rgba(255,209,102,0.12),transparent 45%); }
+    .wrap { max-width:980px; margin:0 auto; }
+    .header-card { background:linear-gradient(155deg,rgba(24,28,45,0.92),rgba(11,13,21,0.96)); border:1px solid var(--border); border-radius:28px; padding:20px 18px; text-align:center; margin-bottom:18px; box-shadow:0 24px 60px rgba(0,0,0,0.6); }
+    .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:6px; }
+    .pill-live { font-size:11.5px; font-weight:700; color:var(--cyan); background:rgba(0,229,255,0.1); border:1px solid rgba(0,229,255,0.25); padding:5px 11px; border-radius:99px; display:inline-flex; align-items:center; gap:6px; }
+    .dot { width:7px; height:7px; border-radius:50%; background:#00ff88; box-shadow:0 0 8px #00ff88; }
+    .flex-btn { font-size:11.5px; font-weight:700; color:#fff; background:rgba(255,255,255,0.08); border:1px solid var(--border); padding:5px 12px; border-radius:99px; cursor:pointer; }
+    .avatar { width:98px; height:98px; margin:0 auto 12px; border-radius:50%; padding:3px; background:linear-gradient(135deg,var(--cyan),var(--purple),var(--gold)); box-shadow:0 0 32px rgba(0,229,255,0.35); }
+    .avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 22%; background:#121523; display:block; }
+    h1 { font-size:24px; font-weight:800; letter-spacing:-0.4px; margin-bottom:3px; }
+    .tg-link { display:inline-block; color:var(--cyan); text-decoration:none; font-size:14px; font-weight:600; margin-bottom:14px; }
+    .domains { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:16px; }
+    .domain-btn { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); color:#e2e8f0; font-size:13px; font-weight:600; padding:7px 12px; border-radius:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; background:rgba(0,0,0,0.32); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:10px 6px; margin-bottom:16px; }
+    .stats b { display:block; font-size:17px; }
+    .stats span { font-size:11px; color:var(--muted); }
+    .cta { display:flex; gap:9px; justify-content:center; flex-wrap:wrap; }
+    .btn-tg-main { flex:1; min-width:170px; max-width:240px; padding:13px 14px; border-radius:14px; background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; font-weight:700; font-size:13.5px; text-decoration:none; display:inline-block; }
+    .btn-set-offer { flex:1; min-width:170px; max-width:240px; padding:13px 14px; border-radius:14px; background:linear-gradient(135deg,#ff9f1c,#ffd166); color:#141108; font-weight:800; font-size:13.5px; text-decoration:none; display:inline-block; }
+    .controls { margin-bottom:14px; }
+    .search { width:100%; padding:12px 15px; border-radius:14px; border:1px solid var(--border); background:rgba(18,21,33,0.9); color:#fff; font-size:14px; outline:none; margin-bottom:10px; }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab { white-space:nowrap; padding:8px 14px; border-radius:99px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--muted); font-size:13px; font-weight:600; cursor:pointer; }
+    .tab.active { background:rgba(0,229,255,0.16); border-color:var(--cyan); color:#fff; }
+    .tab.gold.active { background:rgba(255,209,102,0.18); border-color:var(--gold); color:var(--gold); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:15px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:13px; display:flex; flex-direction:column; position:relative; overflow:hidden; }
+    .card.s3636 { border:1.5px solid rgba(255,209,102,0.72); background:linear-gradient(160deg,rgba(38,32,21,0.92),rgba(17,19,31,0.95)); }
+    .card.selected { box-shadow:0 0 0 2px var(--cyan),0 14px 34px rgba(0,229,255,0.28); }
+    .img-wrap { position:relative; width:100%; aspect-ratio:1/1; border-radius:16px; overflow:hidden; margin-bottom:11px; display:flex; align-items:center; justify-content:center; }
+    .gift-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; }
+    .gift-anim { position:relative; width:76%; height:76%; z-index:2; pointer-events:none; }
+    .b-left,.b-right { position:absolute; top:9px; padding:4px 9px; border-radius:99px; font-size:11px; font-weight:800; z-index:3; backdrop-filter:blur(8px); }
+    .b-left { left:9px; background:rgba(10,12,20,0.82); color:#fff; }
+    .b-left.gold { background:linear-gradient(135deg,#ff9f1c,#ffd166); color:#141108; }
+    .b-right { right:9px; background:rgba(10,12,20,0.78); color:var(--cyan); }
+    .title-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+    .title-row h2 { font-size:17px; font-weight:800; }
+    .title-row span { font-size:13px; font-weight:700; color:var(--muted); }
+    .s3636 .title-row span { color:var(--gold); }
+    .traits { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:10px; }
+    .trait { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:6px; }
+    .trait small { display:block; font-size:9.5px; color:var(--muted); }
+    .trait b { display:block; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:1px 0; }
+    .trait em { font-style:normal; font-size:10px; font-weight:700; color:var(--cyan); }
+    .btns { display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin-top:auto; }
+    .btn-open,.btn-buy,.btn-pick { padding:10px 8px; border-radius:12px; font-size:12px; font-weight:700; text-align:center; text-decoration:none; cursor:pointer; }
+    .btn-open { background:rgba(255,255,255,0.08); border:1px solid var(--border); color:#fff; }
+    .btn-buy { background:linear-gradient(135deg,rgba(0,229,255,0.25),rgba(157,78,221,0.28)); border:1px solid rgba(0,229,255,0.45); color:#fff; }
+    .s3636 .btn-buy { background:linear-gradient(135deg,rgba(255,209,102,0.28),rgba(255,159,28,0.26)); border-color:rgba(255,209,102,0.6); color:var(--gold); }
+    .btn-pick { padding:10px 11px; background:rgba(255,255,255,0.07); border:1px solid var(--border); color:#fff; }
+    .card.selected .btn-pick { background:var(--cyan); color:#05070d; border-color:var(--cyan); }
+    .cart-bar { position:fixed; bottom:16px; left:50%; transform:translateX(-50%) translateY(120px); width:calc(100% - 28px); max-width:520px; background:rgba(15,19,32,0.95); backdrop-filter:blur(16px); border:1px solid var(--cyan); border-radius:18px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; z-index:90; transition:0.3s; }
+    .cart-bar.show { transform:translateX(-50%) translateY(0); }
+    .cart-bar span { font-size:13px; font-weight:700; }
+    .cart-send { padding:9px 14px; border-radius:12px; background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap; }
+    body.clean-mode .controls,body.clean-mode .btns,body.clean-mode .cta,body.clean-mode .cart-bar { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="wrap">
+    <div class="header-card">
+      <div class="top-bar"><span class="pill-live"><i class="dot"></i> <span id="tonRate">TON • Live</span></span><button class="flex-btn" id="cleanBtn" onclick="toggleClean()">📸 Сторис-режим</button></div>
+      <div class="avatar"><img id="avImg" alt="tradeid777" /></div>
+      <h1>tradeid777 / gleb</h1>
+      <a class="tg-link" id="tgUserLink" target="_blank">@tradeid777</a>
+      <div class="domains">
+        <a class="domain-btn" id="dom1" target="_blank">🌐 tradeid-777.ton ↗</a>
+        <a class="domain-btn" id="dom2" target="_blank">🌙 crystalmoon.ton ↗</a>
+      </div>
+      <div class="stats"><div><b>9</b><span>Всего NFT</span></div><div><b style="color:#ffd166;">4</b><span>Сет #3636</span></div><div><b>TON</b><span>Сеть</span></div></div>
+      <div class="cta"><a class="btn-tg-main" id="tgMainBtn" target="_blank">✈️ Написать в Telegram</a><a class="btn-set-offer" id="setOfferBtn" target="_blank">🔥 Забрать сет #3636 (4)</a></div>
+    </div>
+    <div class="controls">
+      <input class="search" id="q" type="text" placeholder="Поиск по названию, номеру (#3636) или фону..." oninput="draw()" />
+      <div class="tabs">
+        <button class="tab active" onclick="setTab('all',this)">Все (9)</button>
+        <button class="tab gold" onclick="setTab('3636',this)">🔥 Сет #3636 (4)</button>
+        <button class="tab" onclick="setTab('rare',this)">💎 Редкие (7)</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  
+  <div class="cart-bar" id="cartBar">
+    <span id="cartText">Выбрано: 0 NFT</span>
+    <a class="cart-send" id="cartSend" target="_blank">Предложить оффер ↗</a>
+  </div>
+
+  <script>
+    (function() {
+      var p = "ht" + "tps://";
+      var sLottie = document.createElement("script");
+      sLottie.src = p + "unpkg." + "com/@lottiefiles/lottie-player@2.0.4/dist/lottie-player.js";
+      document.head.appendChild(sLottie);
+
+      var tgBase = p + "t" + ".me/";
+      var tvBase = p + "tonviewer" + ".com/";
+      var avUrl = p + "i.postimg" + ".cc/nL39138n/IMG-8212.png";
+      var imgProxy = p + "wsrv" + ".nl/?url=nft." + "fragment." + "com/gift/";
+      var jsonProxy = p + "api.allorigins." + "win/raw?url=" + encodeURIComponent(p + "nft." + "fragment." + "com/gift/");
+
+      document.getElementById("avImg").src = avUrl;
+      document.getElementById("tgUserLink").href = tgBase + "tradeid777";
+      document.getElementById("tgMainBtn").href = tgBase + "tradeid777";
+      document.getElementById("dom1").href = tvBase + "tradeid-777.ton";
+      document.getElementById("dom2").href = tvBase + "crystalmoon.ton";
+
+      var setMsg = encodeURIComponent("Привет! Интересует весь твой коллекционный сет #3636 (Fresh Socks, Lol Pop, Timeless Book, Stellar Rocket). Какая цена за все 4?");
+      document.getElementById("setOfferBtn").href = tgBase + "tradeid777?text=" + setMsg;
+
+      fetch(p + "https://coingecko.com")
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d && d["the-open-network"]) document.getElementById("tonRate").textContent = "TON $" + d["the-open-network"].usd.toFixed(2);
+        }).catch(function() {});
+
+      var gifts = [
+        { id:1, n:"Fresh Socks", s:"freshsocks-3636", g:"FreshSocks-3636", num:"3636", s36:true, rare:true, m:"Space Merc", mp:"1.5%", b:"Black", bp:"1.5%", sym:"Cocktail", sp:"0.5%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#181920,#2b2d3c)" },
+        { id:2, n:"Lol Pop", s:"lolpop-3636", g:"LolPop-3636", num:"3636", s36:true, rare:true, m:"Refresh", mp:"1.2%", b:"Neon Blue", bp:"2%", sym:"Coconut", sp:"0.3%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#004e92,#00c6ff)" },
+        { id:3, n:"Timeless Book", s:"timelessbook-3636", g:"TimelessBook-3636", num:"3636", s36:true, rare:true, m:"Crazy Book", mp:"2%", b:"Gunmetal", bp:"1.5%", sym:"Cicada", sp:"0.6%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#232526,#414345)" },
+        { id:4, n:"Stellar Rocket", s:"stellarrocket-3636", g:"StellarRocket-3636", num:"3636", s36:true, rare:true, m:"Popsicle", mp:"3%", b:"French Violet", bp:"1.2%", sym:"Baseball Cap", sp:"0.5%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#4a00e0,#8e2de2)" },
+        { id:5, n:"Mirage Lamp", s:"miragelamp-192", g:"MirageLamp-192", num:"192", s36:false, rare:true, m:"Blue Mosque", mp:"2%", b:"Navy Blue", bp:"1.2%", sym:"Gem", sp:"0.8%", tag:"✨ Low Mint", grad:"linear-gradient(135deg,#0f2027,#2c5364)" },
+        { id:6, n:"Snoop Dogg", s:"snoopdogg-7879", g:"SnoopDogg-7879", num:"7879", s36:false, rare:true, m:"Iconic Dude", mp:"3%", b:"Black", bp:"1%", sym:"Dessert", sp:"0.4%", tag:"✨ Collab", grad:"linear-gradient(135deg,#141414,#323232)" },
+        { id:7, n:"Chill Flame", s:"chillflame-3434", g:"ChillFlame-3434", num:"3434", s36:false, rare:true, m:"Dungeon", mp:"3%", b:"Neon Blue", bp:"1%", sym:"Pawn", sp:"0.4%", tag:"✨ Repeat", grad:"linear-gradient(135deg,#0575e6,#021b79)" },
+        { id:8, n:"Pool Float", s:"poolfloat-8787", g:"PoolFloat-8787", num:"8787", s36:false, rare:false, m:"Giant Panda", mp:"2.5%", b:"Electric Indigo", bp:"1.2%", sym:"Flower Sun", sp:"0.5%", tag:"✨ Repeat", grad:"linear-gradient(135deg,#3a1c71,#6a11cb)" },
+        { id:9, n:"Bow Tie", s:"bowtie-7876", g:"BowTie-7876", num:"7876", s36:false, rare:false, m:"Eggplants", mp:"3.5%", b:"Electric Indigo", bp:"1.5%", sym:"Clubs", sp:"0.4%", tag:"✨ NFT Gift", grad:"linear-gradient(135deg,#4776e6,#8e54e9)" }
+      ];
+
+      var tab = "all";
+      var picked = new Array();
+
+      window.setTab = function(t, el) {
+        tab = t;
+        document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); });
+        el.classList.add("active");
+        draw();
+      };
+
+      window.toggleClean = function() {
+        document.body.classList.toggle("clean-mode");
+        var isClean = document.body.classList.contains("clean-mode");
+        document.getElementById("cleanBtn").textContent = isClean ? "🔙 Вернуть кнопки" : "📸 Сторис-режим";
+      };
+
+      window.togglePick = function(id) {
+        var idx = picked.indexOf(id);
+        if (idx > -1) picked.splice(idx, 1);
+        else picked.push(id);
+        updateCart();
+        draw();
+      };
+
+      function updateCart() {
+        var bar = document.getElementById("cartBar");
+        if (!picked.length) { bar.classList.remove("show"); return; }
+        bar.classList.add("show");
+        document.getElementById("cartText").textContent = "Выбрано: " + picked.length + " NFT";
+        var names = gifts.filter(function(g) { return picked.indexOf(g.id) > -1; }).map(function(g) { return g.n + " #" + g.num; }).join(", ");
+        document.getElementById("cartSend").href = tgBase + "tradeid777?text=" + encodeURIComponent("Привет! Хочу сделать оффер на пак из твоих NFT: " + names);
+      }
+
+      window.draw = function() {
+        var q = document.getElementById("q").value.trim().toLowerCase();
+        var grid = document.getElementById("grid");
+        grid.innerHTML = "";
+        gifts.filter(function(g) {
+          if (tab === "3636" && !g.s36) return false;
+          if (tab === "rare" && !g.rare) return false;
+          if (!q) return true;
+          return g.n.toLowerCase().includes(q) || g.num.includes(q) || g.b.toLowerCase().includes(q) || g.m.toLowerCase().includes(q);
+        }).forEach(function(item) {
+          var isSel = picked.indexOf(item.id) > -1;
+          var giftLink = tgBase + "nft/" + item.g;
+          var buyLink = tgBase + "tradeid777?text=" + encodeURIComponent("Привет! Интересует твой NFT-гифт " + item.n + " #" + item.num + " (" + giftLink + "). Хочу купить или обменять!");
+          var card = document.createElement("div");
+          card.className = "card" + (item.s36 ? " s3636" : "") + (isSel ? " selected" : "");
+
+          var wrap = document.createElement("div");
+          wrap.className = "img-wrap";
+          wrap.style.background = item.grad;
+
+          var bgImg = document.createElement("img");
+          bgImg.className = "gift-bg";
+          bgImg.src = imgProxy + item.s + ".large.webp&output=webp";
+          bgImg.alt = item.n;
+          bgImg.onerror = function() { this.style.display = "none"; };
+
+          var lp = document.createElement("lottie-player");
+          lp.className = "gift-anim";
+          lp.setAttribute("src", jsonProxy + encodeURIComponent(item.s + ".lottie.json"));
+          lp.setAttribute("background", "transparent");
+          lp.setAttribute("speed", "1");
+          lp.setAttribute("loop", "");
+          lp.setAttribute("autoplay", "");
+
+          var bL = document.createElement("span");
+          bL.className = "b-left" + (item.s36 ? " gold" : "");
+          bL.textContent = item.tag;
+
+          var bR = document.createElement("span");
+          bR.className = "b-right";
+          bR.textContent = item.b;
+
+          wrap.append(bgImg, lp, bL, bR);
+
+          var info = document.createElement("div");
+          info.innerHTML =
+            '<div class="title-row"><h2>' + item.n + '</h2><span>#' + item.num + '</span></div>' +
+            '<div class="traits">' +
+              '<div class="trait"><small>Модель</small><b>' + item.m + '</b><em>' + item.mp + '</em></div>' +
+              '<div class="trait"><small>Фон</small><b>' + item.b + '</b><em>' + item.bp + '</em></div>' +
+              '<div class="trait"><small>Узор</small><b>' + item.sym + '</b><em>' + item.sp + '</em></div>' +
+            '</div>' +
+            '<div class="btns">' +
+              '<a class="btn-open" href="' + giftLink + '" target="_blank">Открыть ↗</a>' +
+              '<a class="btn-buy" href="' + buyLink + '" target="_blank">Купить</a>' +
+              '<button class="btn-pick" onclick="togglePick(' + item.id + ')">' + (isSel ? '✓' : '+') + '</button>' +
+            '</div>';
+
+          card.append(wrap, info);
+          grid.appendChild(card);
+        });
+      };
+      draw();
+    })();
+  </script>
+</body>
+</html>
