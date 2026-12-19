@@ -235,7 +235,7 @@
     const search = document.getElementById("search");
     const viewBtn = document.getElementById("viewBtn");
     const selTxt = document.getElementById("selTxt");
-    function hdImg(rawUrl) {
+        function hdImg(rawUrl) {
       return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl);
     }
 
@@ -244,18 +244,30 @@
       mBox.innerHTML = "";
       mBox.style.cssText = "position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:1/1;margin-bottom:12px;background:" + bgStyle;
 
+      const low = it.slug.toLowerCase();
       const mImg = document.createElement("img");
+      mImg.referrerPolicy = "no-referrer";
       mImg.src = imgUrl;
-      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
-      mImg.onerror = function () { this.style.display = "none"; };
+      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:giftHover 3.5s ease-in-out infinite;";
+      mImg.onerror = function () {
+        if (!this.dataset.f) {
+          this.dataset.f = "1";
+          this.src = hdImg(CDN_GIFT + low + ".medium.jpg");
+        } else if (this.dataset.f === "1") {
+          this.dataset.f = "2";
+          this.src = CDN_GIFT + low + ".large.webp";
+        }
+      };
 
       const mPlayer = document.createElement("lottie-player");
-      mPlayer.setAttribute("src", H + "corsproxy" + ".io/?" + encodeURIComponent(lottieUrl));
+      mPlayer.setAttribute("src", lottieUrl);
       mPlayer.setAttribute("background", "transparent");
       mPlayer.setAttribute("speed", "1");
       mPlayer.setAttribute("loop", "");
       mPlayer.setAttribute("autoplay", "");
       mPlayer.style.cssText = "position:absolute;inset:-8%;width:116%;height:116%;z-index:2;pointer-events:none;";
+      mPlayer.addEventListener("ready", function () { mImg.style.opacity = "0"; });
+      mPlayer.addEventListener("error", function () { mPlayer.remove(); });
 
       mBox.append(mImg, mPlayer);
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
@@ -301,6 +313,7 @@
 
         const im = document.createElement("img");
         im.className = "gift-anim";
+        im.referrerPolicy = "no-referrer";
         im.src = imgUrl;
         im.alt = it.n;
         im.loading = "lazy";
@@ -308,24 +321,21 @@
           if (!this.dataset.f) {
             this.dataset.f = "1";
             this.src = hdImg(CDN_GIFT + low + ".medium.jpg");
-          } else {
-            this.style.display = "none";
+          } else if (this.dataset.f === "1") {
+            this.dataset.f = "2";
+            this.src = CDN_GIFT + low + ".large.webp";
           }
         };
 
         const player = document.createElement("lottie-player");
-        player.setAttribute("src", H + "corsproxy" + ".io/?" + encodeURIComponent(lottieUrl));
+        player.setAttribute("src", lottieUrl);
         player.setAttribute("background", "transparent");
         player.setAttribute("speed", "1");
         player.setAttribute("loop", "");
         player.setAttribute("autoplay", "");
         player.style.cssText = "position:absolute;inset:-8%;width:116%;height:116%;z-index:3;pointer-events:none;";
-        player.addEventListener("ready", function () {
-          im.style.opacity = "0";
-        });
-        player.addEventListener("error", function () {
-          player.remove();
-        });
+        player.addEventListener("ready", function () { im.style.opacity = "0"; });
+        player.addEventListener("error", function () { player.remove(); });
 
         wrap.append(bL, bR, im, player);
 
