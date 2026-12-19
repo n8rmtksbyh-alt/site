@@ -50,10 +50,9 @@
     .card.s3636 { border:1.5px solid rgba(255,209,102,0.85); background:linear-gradient(165deg,rgba(38,31,20,0.95),rgba(14,17,28,0.98)); }
     .card.selected { box-shadow:0 0 0 2px var(--cyan),0 14px 34px rgba(0,229,255,0.32); }
     .img-wrap { position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; display:flex; align-items:center; justify-content:center; cursor:zoom-in; background:#141826; }
-    .img-wrap::after { content:""; position:absolute; inset:-40%; background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,0.22) 50%,transparent 58%); transform:translateX(-100%) rotate(12deg); animation:tgShimmer 4.2s ease-in-out infinite; z-index:3; pointer-events:none; }
-    @keyframes tgShimmer { 0%,45%{transform:translateX(-110%) rotate(12deg);} 85%,100%{transform:translateX(110%) rotate(12deg);} }
-    .gift-anim { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; animation:tgFloat 3.6s ease-in-out infinite; filter:drop-shadow(0 12px 22px rgba(0,0,0,0.45)); }
-    @keyframes tgFloat { 0%,100%{transform:scale(1.03) translateY(0) rotate(0deg);} 35%{transform:scale(1.08) translateY(-6px) rotate(1.6deg);} 70%{transform:scale(1.06) translateY(-3px) rotate(-1.4deg);} }
+    .gift-anim { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; transition:opacity 0.25s; animation:giftHover 4.5s ease-in-out infinite; }
+    @keyframes giftHover { 0%,100%{transform:scale(1.03) translateY(0);} 50%{transform:scale(1.07) translateY(-3px);} }
+    .lottie-box { position:absolute; inset:-6%; width:112%; height:112%; z-index:3; pointer-events:none; }
     .b-left,.b-right { position:absolute; top:10px; padding:4px 9px; border-radius:99px; font-size:10.5px; font-weight:800; z-index:4; backdrop-filter:blur(10px); }
     .b-left { left:10px; background:rgba(8,10,18,0.8); color:#fff; border:1px solid rgba(255,255,255,0.14); }
     .b-left.gold { background:linear-gradient(135deg,#f59e0b,#ffd166); color:#141108; border:none; }
@@ -84,8 +83,6 @@
     .modal.open { display:flex; }
     .modal-box { width:100%; max-width:390px; background:#101422; border:1px solid rgba(255,255,255,0.14); border-radius:26px; padding:14px; text-align:center; }
     .modal-img { width:100%; aspect-ratio:1/1; border-radius:18px; overflow:hidden; margin-bottom:12px; position:relative; }
-    .modal-img::after { content:""; position:absolute; inset:-40%; background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,0.25) 50%,transparent 58%); transform:translateX(-100%) rotate(12deg); animation:tgShimmer 3.5s ease-in-out infinite; pointer-events:none; }
-    .modal-img img { width:100%; height:100%; object-fit:cover; animation:tgFloat 3.2s ease-in-out infinite; }
     .bottom-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(10,12,20,0.94); backdrop-filter:blur(18px); border-top:1px solid var(--border); padding:12px 16px 22px; display:flex; justify-content:space-between; align-items:center; z-index:50; }
     .btn-offer { background:linear-gradient(135deg,#0088cc,#00a8e8); color:#fff; border:none; font-size:13.5px; font-weight:800; padding:11px 18px; border-radius:99px; cursor:pointer; }
     .toast { position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-60px); background:rgba(15,23,42,0.96); border:1px solid var(--cyan); color:#fff; padding:9px 18px; border-radius:99px; font-size:13px; font-weight:700; opacity:0; transition:0.25s; z-index:100; pointer-events:none; }
@@ -147,8 +144,18 @@
     <button id="offerBtn" class="btn-offer">Предложить оффер ↗</button>
   </div>
   <div id="toast" class="toast">Скопировано</div>
-  <script>
-    const H = "https:" + "//", TG_USER = "tradeid777", TG_BASE = H + ["t", "me"].join(".") + "/", TG_NFT = TG_BASE + "nft/", CDN_GIFT = H + ["nft", "fragment", "com"].join(".") + "/gift/";
+    <script>
+    const H = "https:" + "//";
+    const TG_USER = "tradeid777";
+    const TG_BASE = H + ["t", "me"].join(".") + "/";
+    const TG_NFT = TG_BASE + "nft/";
+    const CDN_GIFT = H + ["nft", "fragment", "com"].join(".") + "/gift/";
+
+    const s = document.createElement("script");
+    s.src = H + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+    s.onload = () => draw();
+    document.head.appendChild(s);
+
     const avImg = document.getElementById("userAvatar");
     avImg.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
     avImg.onerror = function () { this.src = TG_BASE + "i/userpic/160/" + TG_USER + ".jpg"; };
@@ -156,9 +163,10 @@
     document.getElementById("tgChatBtn").href = TG_BASE + TG_USER;
     document.getElementById("tgSetBtn").href = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Хочу предложить оффер за полный сет #3636.");
 
-    fetch(H + ["api", "coingecko", "com"].join(".") + "/api/v3/simple/price?ids=the-open-network&vs_currencies=usd").then(r => r.json()).then(d => {
-      if (d["the-open-network"]) document.getElementById("tonRate").textContent = "$" + d["the-open-network"].usd.toFixed(2);
-    }).catch(() => {});
+    fetch(H + ["api", "coingecko", "com"].join(".") + "/api/v3/simple/price?ids=the-open-network&vs_currencies=usd")
+      .then(r => r.json())
+      .then(d => { if (d["the-open-network"]) document.getElementById("tonRate").textContent = "$" + d["the-open-network"].usd.toFixed(2); })
+      .catch(() => {});
 
     const BG_GRADIENTS = {
       "Black": "radial-gradient(circle at 50% 45%, #2b3040 0%, #11131a 100%)",
@@ -174,7 +182,7 @@
       { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
       { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
       { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
-      { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.2%", m: "Blue Mosque", mP: "2%", sym: "Gem", symP: "0.8%" },
+      { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
       { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", s3636: false, tag: "Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
       { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", s3636: false, tag: "Double #", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
       { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", s3636: false, tag: "Double #", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
@@ -182,19 +190,62 @@
     );
 
     let curTab = "all", isCompact = false;
-    const picked = new Array();
+    const picked = new Array(), animCache = {};
     const grid = document.getElementById("grid"), search = document.getElementById("search"), viewBtn = document.getElementById("viewBtn"), selTxt = document.getElementById("selTxt");
-    function hdImg(u) { return H + ["wsrv", "nl"].join(".") + "/?url=" + encodeURIComponent(u); }
 
-    function openModal(it, imgUrl, nftUrl, buyUrl, bgStyle) {
+    function hdImg(u) {
+      return H + ["wsrv", "nl"].join(".") + "/?url=" + encodeURIComponent(u);
+    }
+
+    async function getAnim(url) {
+      if (animCache[url]) return animCache[url];
+      const mirrors = new Array(
+        url,
+        H + ["corsproxy", "io"].join(".") + "/?" + encodeURIComponent(url),
+        H + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(url)
+      );
+      for (const u of mirrors) {
+        try {
+          const r = await fetch(u);
+          if (!r.ok) continue;
+          const data = await r.json();
+          if (data && data.layers) {
+            animCache[url] = data;
+            return data;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function runAnim(box, url, img) {
+      if (!window.lottie) return;
+      const data = await getAnim(url);
+      if (!data || !box.isConnected) return;
+      const div = document.createElement("div");
+      div.style.cssText = "position:absolute;inset:-6%;width:112%;height:112%;z-index:3;pointer-events:none;";
+      box.appendChild(div);
+      const a = window.lottie.loadAnimation({
+        container: div,
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        animationData: JSON.parse(JSON.stringify(data))
+      });
+      a.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
+    }
+
+    function openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle) {
       const mBox = document.getElementById("mImgBox");
       mBox.innerHTML = "";
-      mBox.style.background = bgStyle;
+      mBox.style.cssText = "position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:1/1;margin-bottom:12px;background:" + bgStyle;
       const mImg = document.createElement("img");
       mImg.referrerPolicy = "no-referrer";
       mImg.src = imgUrl;
+      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
       mImg.onerror = function () { this.src = hdImg(CDN_GIFT + it.slug.toLowerCase() + ".medium.jpg"); };
       mBox.appendChild(mImg);
+      runAnim(mBox, lottieUrl, mImg);
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
       document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
       document.getElementById("mOpen").href = nftUrl;
@@ -206,29 +257,31 @@
       const q = search.value.trim().toLowerCase();
       grid.innerHTML = "";
       ITEMS.filter(g => (curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636)) && (g.n.toLowerCase().includes(q) || g.num.includes(q) || g.bg.toLowerCase().includes(q) || g.m.toLowerCase().includes(q)))
-        .forEach((it, idx) => {
-          const low = it.slug.toLowerCase(), nftUrl = TG_NFT + it.slug, imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
+        .forEach(it => {
+          const low = it.slug.toLowerCase();
+          const nftUrl = TG_NFT + it.slug;
+          const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
+          const lottieUrl = CDN_GIFT + low + ".lottie.json";
           const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Интересует " + it.n + " #" + it.num + " (" + nftUrl + ")");
-          const isSel = picked.includes(it.id), bgStyle = BG_GRADIENTS[it.bg] || "#141826";
+          const isSel = picked.includes(it.id);
+          const bgStyle = BG_GRADIENTS[it.bg] || "#141826";
 
           const card = document.createElement("div");
           card.className = "card" + (it.s3636 ? " s3636" : "") + (isSel ? " selected" : "");
-          card.style.animationDelay = (idx * 0.04) + "s";
-
           const wrap = document.createElement("div");
           wrap.className = "img-wrap";
           wrap.style.background = bgStyle;
-          wrap.onclick = () => openModal(it, imgUrl, nftUrl, buyUrl, bgStyle);
+          wrap.onclick = () => openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle);
 
           const im = document.createElement("img");
           im.className = "gift-anim";
-          im.style.animationDelay = (idx * 0.35) + "s";
           im.referrerPolicy = "no-referrer";
           im.src = imgUrl;
           im.onerror = function () { this.src = hdImg(CDN_GIFT + low + ".medium.jpg"); };
 
           wrap.innerHTML = '<span class="b-left' + (it.s3636 ? ' gold' : '') + '">' + (it.s3636 ? '🔥 ' : '✨ ') + it.tag + '</span><span class="b-right">' + it.bg + '</span>';
           wrap.appendChild(im);
+          runAnim(wrap, lottieUrl, im);
 
           const body = document.createElement("div");
           body.className = "card-body";
@@ -264,8 +317,7 @@
     document.getElementById("offerBtn").onclick = () => {
       const links = ITEMS.filter(x => picked.includes(x.id)).map(x => TG_NFT + x.slug).join("\n");
       window.open(TG_BASE + TG_USER + (links ? "?text=" + encodeURIComponent("Здравствуйте! Предлагаю оффер за:\n" + links) : ""), "_blank");
-    };
-    function copyTxt(t) { navigator.clipboard?.writeText(t); const e = document.getElementById("toast"); e.textContent = "Скопировано: " + t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
+    };    function copyTxt(t) { navigator.clipboard?.writeText(t); const e = document.getElementById("toast"); e.textContent = "Скопировано: " + t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
 
     const cv = document.getElementById("bg-canvas"), cx = cv.getContext("2d"), pts = new Array();
     function sz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
