@@ -235,21 +235,36 @@
     const search = document.getElementById("search");
     const viewBtn = document.getElementById("viewBtn");
     const selTxt = document.getElementById("selTxt");
-
     function hdImg(rawUrl) {
-      return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl) + "&w=1000&q=100&output=png";
+      return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl);
     }
 
-    function openModal(it, imgUrl, nftUrl, buyUrl, bgStyle) {
-      document.getElementById("mImgBox").style.background = bgStyle;
-      const mImg = document.getElementById("mImg");
+    function openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle) {
+      const mBox = document.getElementById("mImgBox");
+      mBox.innerHTML = "";
+      mBox.style.cssText = "position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:1/1;margin-bottom:12px;background:" + bgStyle;
+
+      const mImg = document.createElement("img");
       mImg.src = imgUrl;
+      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
+      mImg.onerror = function () { this.style.display = "none"; };
+
+      const mPlayer = document.createElement("lottie-player");
+      mPlayer.setAttribute("src", H + "corsproxy" + ".io/?" + encodeURIComponent(lottieUrl));
+      mPlayer.setAttribute("background", "transparent");
+      mPlayer.setAttribute("speed", "1");
+      mPlayer.setAttribute("loop", "");
+      mPlayer.setAttribute("autoplay", "");
+      mPlayer.style.cssText = "position:absolute;inset:-8%;width:116%;height:116%;z-index:2;pointer-events:none;";
+
+      mBox.append(mImg, mPlayer);
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
       document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
       document.getElementById("mOpen").href = nftUrl;
       document.getElementById("mBuy").href = buyUrl;
       document.getElementById("modal").classList.add("open");
     }
+
     function draw() {
       const q = search.value.trim().toLowerCase();
       grid.innerHTML = "";
@@ -274,7 +289,7 @@
         const wrap = document.createElement("div");
         wrap.className = "img-wrap";
         wrap.style.background = bgStyle;
-        wrap.onclick = function () { openModal(it, imgUrl, nftUrl, buyUrl, bgStyle); };
+        wrap.onclick = function () { openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle); };
 
         const bL = document.createElement("span");
         bL.className = "b-left" + (it.s3636 ? " gold" : "");
@@ -289,15 +304,28 @@
         im.src = imgUrl;
         im.alt = it.n;
         im.loading = "lazy";
+        im.onerror = function () {
+          if (!this.dataset.f) {
+            this.dataset.f = "1";
+            this.src = hdImg(CDN_GIFT + low + ".medium.jpg");
+          } else {
+            this.style.display = "none";
+          }
+        };
 
         const player = document.createElement("lottie-player");
-        player.setAttribute("src", lottieUrl);
+        player.setAttribute("src", H + "corsproxy" + ".io/?" + encodeURIComponent(lottieUrl));
         player.setAttribute("background", "transparent");
         player.setAttribute("speed", "1");
         player.setAttribute("loop", "");
         player.setAttribute("autoplay", "");
-        player.style.cssText = "position:relative;width:78%;height:78%;z-index:3;pointer-events:none;";
-        player.addEventListener("error", function () { player.remove(); });
+        player.style.cssText = "position:absolute;inset:-8%;width:116%;height:116%;z-index:3;pointer-events:none;";
+        player.addEventListener("ready", function () {
+          im.style.opacity = "0";
+        });
+        player.addEventListener("error", function () {
+          player.remove();
+        });
 
         wrap.append(bL, bR, im, player);
 
