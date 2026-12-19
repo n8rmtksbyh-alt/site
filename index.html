@@ -78,3 +78,106 @@
     .cart-send { padding:9px 14px; border-radius:12px; background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; font-size:12.5px; font-weight:800; text-decoration:none; white-space:nowrap; }
     .modal { position:fixed; inset:0; background:rgba(5,7,13,0.88); backdrop-filter:blur(16px); display:none; align-items:center; justify-content:center; padding:18px; z-index:120; }
     .modal.open { display:flex; }
+<body>
+  <div class="bg-mesh"></div>
+  <div class="toast" id="toast">Скопировано!</div>
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modalBox"></div></div>
+  <div class="wrap">
+    <div class="header-card">
+      <div class="top-bar">
+        <span class="pill-live" onclick="toggleCurrency()"><i class="dot"></i> <span id="tonRate">TON • Live</span></span>
+        <div class="top-actions">
+          <button class="flex-btn" onclick="sharePage()">🔗 Поделиться</button>
+          <button class="flex-btn" id="cleanBtn" onclick="toggleClean()">📸 Сторис</button>
+        </div>
+      </div>
+      <div class="avatar-box"><div class="avatar"><img id="avImg" alt="tradeid777" /></div></div>
+      <h1>tradeid777 / gleb</h1>
+      <a class="tg-link" id="tgUserLink" target="_blank" onclick="notifyTg()">@tradeid777</a>
+      <div class="domains">
+        <button class="domain-btn copy-wallet" onclick="copyText('tradeid-777.ton','Домен tradeid-777.ton скопирован!')">📋 tradeid-777.ton</button>
+        <a class="domain-btn" id="dom1" target="_blank">🌐 Tonviewer ↗</a>
+        <a class="domain-btn" id="dom2" target="_blank">🌙 crystalmoon.ton ↗</a>
+      </div>
+      <div class="stats"><div><b>9</b><span>Всего NFT</span></div><div><b style="color:#ffd166;">4</b><span>Сет #3636</span></div><div><b>TON</b><span>Сеть</span></div></div>
+      <div class="cta"><a class="btn-tg-main" id="tgMainBtn" target="_blank" onclick="notifyTg()">✈️ Написать в Telegram</a><a class="btn-set-offer" id="setOfferBtn" target="_blank" onclick="notifyTg()">🔥 Забрать сет #3636 (4)</a></div>
+    </div>
+    <div class="controls">
+      <input class="search" id="q" type="text" placeholder="Поиск по названию, номеру (#3636) или фону..." oninput="draw()" />
+      <div class="tabs">
+        <button class="tab active" onclick="setTab('all',this)">Все (9)</button>
+        <button class="tab gold" onclick="setTab('3636',this)">🔥 Сет #3636 (4)</button>
+        <button class="tab" onclick="setTab('rare',this)">💎 Редкие (7)</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="cart-bar" id="cartBar"><span id="cartText">Выбрано: 0 NFT</span><a class="cart-send" id="cartSend" target="_blank" onclick="notifyTg()">Предложить оффер ↗</a></div>
+  <script>
+    (function() {
+      var p = "ht" + "tps://", sL = document.createElement("script");
+      sL.src = p + "unpkg." + "com/@lottiefiles/lottie-player@2.0.4/dist/lottie-player.js";
+      document.head.appendChild(sL);
+      var tg = p + "t" + ".me/", tv = p + "tonviewer" + ".com/", av = p + "i.postimg" + ".cc/nL39138n/IMG-8212.png", ip = p + "wsrv" + ".nl/?url=nft." + "fragment." + "com/gift/", jp = p + "api.allorigins." + "win/raw?url=" + encodeURIComponent(p + "nft." + "fragment." + "com/gift/");
+      document.getElementById("avImg").src = av;
+      document.getElementById("tgUserLink").href = tg + "tradeid777";
+      document.getElementById("tgMainBtn").href = tg + "tradeid777";
+      document.getElementById("dom1").href = tv + "tradeid-777.ton";
+      document.getElementById("dom2").href = tv + "crystalmoon.ton";
+      document.getElementById("setOfferBtn").href = tg + "tradeid777?text=" + encodeURIComponent("Привет! Интересует весь твой коллекционный сет #3636 (Fresh Socks, Lol Pop, Timeless Book, Stellar Rocket). Какая цена за все 4?");
+      var tonUsd = 0, showByn = false;
+      function renderRate() {
+        if (!tonUsd) return;
+        document.getElementById("tonRate").textContent = showByn ? ("1 TON ≈ " + (tonUsd * 3.25).toFixed(2) + " BYN") : ("TON $" + tonUsd.toFixed(2));
+      }
+      window.toggleCurrency = function() { showByn = !showByn; renderRate(); };
+      fetch(p + "api.coingecko." + "com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd").then(function(r) { return r.json(); }).then(function(d) {
+        if (d && d["the-open-network"] && d["the-open-network"].usd) { tonUsd = d["the-open-network"].usd; renderRate(); }
+      }).catch(function() {});
+      var tt;
+      window.showToast = function(m) {
+        var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show");
+        clearTimeout(tt); tt = setTimeout(function() { t.classList.remove("show"); }, 2300);
+      };
+      window.copyText = function(txt, lbl) {
+        if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function() { showToast(lbl); }); } else { showToast(lbl); }
+      };
+      window.sharePage = function() { copyText(p + "cutt.ly/tradeid777", "Ссылка cutt.ly/tradeid777 скопирована!"); };
+      window.notifyTg = function() { showToast("✈️ Открываем Telegram @tradeid777..."); };
+      var gifts = new Array(
+        { id:1, n:"Fresh Socks", s:"freshsocks-3636", g:"FreshSocks-3636", num:"3636", s36:true, rare:true, m:"Space Merc", mp:"1.5%", b:"Black", bp:"1.5%", sym:"Cocktail", sp:"0.5%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#181920,#2b2d3c)" },
+        { id:2, n:"Lol Pop", s:"lolpop-3636", g:"LolPop-3636", num:"3636", s36:true, rare:true, m:"Refresh", mp:"1.2%", b:"Neon Blue", bp:"2%", sym:"Coconut", sp:"0.3%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#004e92,#00c6ff)" },
+        { id:3, n:"Timeless Book", s:"timelessbook-3636", g:"TimelessBook-3636", num:"3636", s36:true, rare:true, m:"Crazy Book", mp:"2%", b:"Gunmetal", bp:"1.5%", sym:"Cicada", sp:"0.6%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#232526,#414345)" },
+        { id:4, n:"Stellar Rocket", s:"stellarrocket-3636", g:"StellarRocket-3636", num:"3636", s36:true, rare:true, m:"Popsicle", mp:"3%", b:"French Violet", bp:"1.2%", sym:"Baseball Cap", sp:"0.5%", tag:"🔥 SET #3636", grad:"linear-gradient(135deg,#4a00e0,#8e2de2)" },
+        { id:5, n:"Mirage Lamp", s:"miragelamp-192", g:"MirageLamp-192", num:"192", s36:false, rare:true, m:"Blue Mosque", mp:"2%", b:"Navy Blue", bp:"1.2%", sym:"Gem", sp:"0.8%", tag:"✨ Low Mint", grad:"linear-gradient(135deg,#0f2027,#2c5364)" },
+        { id:6, n:"Snoop Dogg", s:"snoopdogg-7879", g:"SnoopDogg-7879", num:"7879", s36:false, rare:true, m:"Iconic Dude", mp:"3%", b:"Black", bp:"1%", sym:"Dessert", sp:"0.4%", tag:"✨ Collab", grad:"linear-gradient(135deg,#141414,#323232)" },
+        { id:7, n:"Chill Flame", s:"chillflame-3434", g:"ChillFlame-3434", num:"3434", s36:false, rare:true, m:"Dungeon", mp:"3%", b:"Neon Blue", bp:"1%", sym:"Pawn", sp:"0.4%", tag:"✨ Repeat", grad:"linear-gradient(135deg,#0575e6,#021b79)" },
+        { id:8, n:"Pool Float", s:"poolfloat-8787", g:"PoolFloat-8787", num:"8787", s36:false, rare:false, m:"Giant Panda", mp:"2.5%", b:"Electric Indigo", bp:"1.2%", sym:"Flower Sun", sp:"0.5%", tag:"✨ Repeat", grad:"linear-gradient(135deg,#3a1c71,#6a11cb)" },
+        { id:9, n:"Bow Tie", s:"bowtie-7876", g:"BowTie-7876", num:"7876", s36:false, rare:false, m:"Eggplants", mp:"3.5%", b:"Electric Indigo", bp:"1.5%", sym:"Clubs", sp:"0.4%", tag:"✨ NFT Gift", grad:"linear-gradient(135deg,#4776e6,#8e54e9)" }
+      );
+      var tab = "all", picked = new Array();
+      window.setTab = function(t, el) { tab = t; document.querySelectorAll(".tab").forEach(function(x) { x.classList.remove("active"); }); el.classList.add("active"); draw(); };
+      window.toggleClean = function() { document.body.classList.toggle("clean-mode"); var c = document.body.classList.contains("clean-mode"); document.getElementById("cleanBtn").textContent = c ? "🔙 Кнопки" : "📸 Сторис"; };
+      window.togglePick = function(id) { var i = picked.indexOf(id); if (i > -1) { picked.splice(i, 1); } else { picked.push(id); showToast("Добавлено в оффер (" + picked.length + ")"); } updateCart(); draw(); };
+      function updateCart() {
+        var b = document.getElementById("cartBar"); if (!picked.length) { b.classList.remove("show"); return; }
+        b.classList.add("show"); document.getElementById("cartText").textContent = "Выбрано: " + picked.length + " NFT";
+        var nm = gifts.filter(function(g) { return picked.indexOf(g.id) > -1; }).map(function(g) { return g.n + " #" + g.num; }).join(", ");
+        document.getElementById("cartSend").href = tg + "tradeid777?text=" + encodeURIComponent("Привет! Хочу сделать оффер на пак из твоих NFT: " + nm);
+      }
+      function addTrait(parent, name, val, pct) {
+        var d = document.createElement("div"); d.className = "trait";
+        var sm = document.createElement("small"); sm.textContent = name;
+        var b = document.createElement("b"); b.textContent = val;
+        var em = document.createElement("em"); em.textContent = pct;
+        d.append(sm, b, em); parent.appendChild(d);
+      }
+      window.openModal = function(id) {
+        var it = gifts.find(function(x) { return x.id === id; }); if (!it) return;
+        var gl = tg + "nft/" + it.g, bl = tg + "tradeid777?text=" + encodeURIComponent("Привет! Интересует твой NFT-гифт " + it.n + " #" + it.num + " (" + gl + "). Хочу купить или обменять!");
+        var box = document.getElementById("modalBox"); box.innerHTML = "";
+        var cl = document.createElement("button"); cl.className = "modal-close"; cl.textContent = "✕"; cl.onclick = closeModal;
+        var wr = document.createElement("div"); wr.className = "img-wrap"; wr.style.background = it.grad; wr.style.cursor = "default";
+        var bi = document.createElement("img"); bi.className = "gift-bg"; bi.src = ip + it.s + ".large.webp&output=webp"; bi.onerror = function() { this.style.display = "none"; };
+        var lp = document.createElement("lottie-player"); lp.className = "gift-anim"; lp.setAttribute("src", jp + encodeURIComponent(it.s + ".lottie.json")); lp.setAttribute("background", "transparent"); lp.setAttribute("speed", "1"); lp.setAttribute("loop", ""); lp.setAttribute("autoplay", "");
+        var tgB = document.createElement("span"); tgB.className = "b-left" + (it.s36 ? " gold" : ""); tgB.textContent = it.tag;
