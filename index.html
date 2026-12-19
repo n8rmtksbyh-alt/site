@@ -193,10 +193,8 @@ document.head.appendChild(s);
     let curTab = "all", isCompact = false;
     const picked = new Array(), animCache = {};
     const grid = document.getElementById("grid"), search = document.getElementById("search"), viewBtn = document.getElementById("viewBtn"), selTxt = document.getElementById("selTxt");
+    function hdImg(u) { return u; }
 
-    function hdImg(u) {
-      return H + ["wsrv", "nl"].join(".") + "/?url=" + encodeURIComponent(u);
-    }
 
     async function getAnim(url) {
       if (animCache[url]) return animCache[url];
