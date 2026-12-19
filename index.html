@@ -160,11 +160,15 @@
 
   <div id="toast" class="toast">Скопировано</div>
   <script>
-    const H = "https:" + "//";
+      const H = "https:" + "//";
     const TG_USER = "tradeid777";
     const TG_BASE = H + "t." + "me/";
     const TG_NFT = TG_BASE + "nft/";
     const CDN_GIFT = H + "nft" + ".fragment" + ".com/gift/";
+
+    const lottieScript = document.createElement("script");
+    lottieScript.src = H + "unpkg" + ".com/@lottiefiles/lottie-player@2.0.8/dist/lottie-player.js";
+    document.head.appendChild(lottieScript);
 
     const avImg = document.getElementById("userAvatar");
     avImg.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
@@ -183,29 +187,21 @@
 
     async function loadTonRate() {
       const el = document.getElementById("tonRate");
-      const saved = localStorage.getItem("ton_usd_cache");
-      if (saved) el.textContent = "$" + saved;
-
       try {
-        const res = await fetch(H + "api" + ".binance" + ".com/api/v3/ticker/price?symbol=TONUSDT");
+        const res = await fetch(H + "api" + ".coingecko" + ".com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
         const data = await res.json();
-        if (data && data.price) {
-          const val = Number(data.price).toFixed(2);
-          el.textContent = "$" + val;
-          localStorage.setItem("ton_usd_cache", val);
+        const p = data["the-open-network"] && data["the-open-network"].usd;
+        if (p) {
+          el.textContent = "$" + Number(p).toFixed(2);
           return;
         }
       } catch (e) {}
 
       try {
-        const res2 = await fetch(H + "api" + ".coingecko" + ".com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
+        const res2 = await fetch(H + "www" + ".okx" + ".com/api/v5/market/ticker?instId=TON-USDT");
         const data2 = await res2.json();
-        const p = data2["the-open-network"] && data2["the-open-network"].usd;
-        if (p) {
-          const val2 = Number(p).toFixed(2);
-          el.textContent = "$" + val2;
-          localStorage.setItem("ton_usd_cache", val2);
-        }
+        const last = data2 && data2.data && data2.data[0] && data2.data[0].last;
+        if (last) el.textContent = "$" + Number(last).toFixed(2);
       } catch (e2) {}
     }
     loadTonRate();
@@ -240,21 +236,8 @@
     const viewBtn = document.getElementById("viewBtn");
     const selTxt = document.getElementById("selTxt");
 
-    function proxyImg(rawUrl) {
-      return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl) + "&output=webp";
-    }
-
-    function fixImg(img, low) {
-      const st = Number(img.dataset.st || 0);
-      if (st === 0) {
-        img.dataset.st = "1";
-        img.src = proxyImg(CDN_GIFT + low + ".medium.webp");
-      } else if (st === 1) {
-        img.dataset.st = "2";
-        img.src = proxyImg(CDN_GIFT + low + ".small.jpg");
-      } else {
-        img.onerror = null;
-      }
+    function hdImg(rawUrl) {
+      return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl) + "&w=1000&q=100&output=png";
     }
 
     function openModal(it, imgUrl, nftUrl, buyUrl, bgStyle) {
@@ -278,7 +261,8 @@
       }).forEach(function (it, idx) {
         const low = it.slug.toLowerCase();
         const nftUrl = TG_NFT + it.slug;
-        const imgUrl = proxyImg(CDN_GIFT + low + ".large.webp");
+        const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
+        const lottieUrl = CDN_GIFT + low + ".lottie.json";
         const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Интересует приобретение " + it.n + " #" + it.num + " (" + nftUrl + ")");
         const isSel = picked.indexOf(it.id) !== -1;
         const bgStyle = BG_GRADIENTS[it.bg] || "radial-gradient(circle, #1e2438, #0f121d)";
@@ -305,10 +289,17 @@
         im.src = imgUrl;
         im.alt = it.n;
         im.loading = "lazy";
-        im.dataset.st = "0";
-        im.onerror = function () { fixImg(this, low); };
 
-        wrap.append(bL, bR, im);
+        const player = document.createElement("lottie-player");
+        player.setAttribute("src", lottieUrl);
+        player.setAttribute("background", "transparent");
+        player.setAttribute("speed", "1");
+        player.setAttribute("loop", "");
+        player.setAttribute("autoplay", "");
+        player.style.cssText = "position:relative;width:78%;height:78%;z-index:3;pointer-events:none;";
+        player.addEventListener("error", function () { player.remove(); });
+
+        wrap.append(bL, bR, im, player);
 
         const body = document.createElement("div");
         body.className = "card-body";
