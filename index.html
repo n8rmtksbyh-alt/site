@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>tradeid777 — TON NFT Gifts</title>
+  <title>tradeid777 / gleb — TON NFT Showcase</title>
   <style>
     :root {
-      --bg: #07080d;
-      --card: rgba(17, 20, 31, 0.88);
-      --border: rgba(255, 255, 255, 0.1);
-      --cyan: #00f0ff;
+      --bg: #05060b;
+      --card: rgba(15, 18, 30, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --cyan: #00e5ff;
       --purple: #9d4edd;
-      --gold: #ffb703;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --gold: #ffd166;
+      --green: #00ff88;
+      --text: #f4f6fb;
+      --muted: #8c96b2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -21,185 +22,231 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      padding: 14px 12px 98px;
       overflow-x: hidden;
-      padding-bottom: 95px;
     }
-    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
-    .bg-glow {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+
+    /* Ровный премиум-фон + живые частицы */
+    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
       background:
-        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 75%, rgba(157, 78, 221, 0.16), transparent 50%);
-      animation: glowShift 10s ease-in-out infinite alternate;
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(157, 78, 221, 0.18), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(255, 209, 102, 0.13), transparent 48%);
+      animation: meshPulse 12s ease-in-out infinite alternate;
     }
-    @keyframes glowShift {
-      0% { opacity: 0.75; transform: scale(1); }
-      100% { opacity: 1; transform: scale(1.06); }
+    @keyframes meshPulse {
+      0% { transform: scale(1) translateY(0); opacity: 0.85; }
+      100% { transform: scale(1.04) translateY(-6px); opacity: 1; }
     }
-    .wrap { max-width: 680px; margin: 0 auto; padding: 16px 12px; }
-    .header {
-      background: var(--card); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border); border-radius: 24px; padding: 18px 16px;
-      text-align: center; margin-bottom: 14px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+
+    .wrap { max-width: 980px; margin: 0 auto; }
+
+    /* Шапка профиля */
+    .header-card {
+      background: linear-gradient(160deg, rgba(24, 29, 48, 0.93), rgba(9, 11, 19, 0.98));
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 30px; padding: 18px 16px 20px; text-align: center; margin-bottom: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      position: relative; overflow: hidden;
     }
-    .avatar {
-      width: 78px; height: 78px; margin: 0 auto 10px; border-radius: 50%; padding: 3px;
-      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--gold));
-      animation: floatAvatar 4s ease-in-out infinite;
+    .header-card::before {
+      content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+      transform: skewX(-25deg); animation: headerSweep 7s infinite; pointer-events: none;
     }
-    @keyframes floatAvatar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-    .avatar-core {
-      width: 100%; height: 100%; border-radius: 50%; background: #101422;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px; font-weight: 800; color: var(--cyan);
+    @keyframes headerSweep { 0%, 60% { left: -120%; } 100% { left: 220%; } }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 6px; }
+    .top-actions { display: flex; gap: 6px; align-items: center; }
+    .pill-live {
+      font-size: 11.5px; font-weight: 800; color: var(--cyan);
+      background: rgba(0, 229, 255, 0.11); border: 1px solid rgba(0, 229, 255, 0.28);
+      padding: 6px 11px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
     }
-    .name { font-size: 20px; font-weight: 800; }
-    .handle { font-size: 13px; color: var(--cyan); font-weight: 600; margin: 3px 0 10px; }
-    .domains { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .pill {
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25);
-      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .top-btns { display: flex; gap: 8px; }
-    .btn-tg {
-      flex: 1; background: linear-gradient(135deg, #0088cc, #00b4d8); color: #fff;
-      text-decoration: none; font-weight: 700; font-size: 14px; padding: 11px; border-radius: 14px;
-    }
-    .btn-copy {
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px var(--green); animation: blink 1.8s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .flex-btn {
+      font-size: 11.5px; font-weight: 700; color: #fff;
       background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border);
-      color: #fff; font-weight: 600; font-size: 14px; padding: 11px 14px; border-radius: 14px; cursor: pointer;
+      padding: 6px 11px; border-radius: 99px; cursor: pointer; transition: 0.18s;
     }
+    .flex-btn:active { transform: scale(0.94); }
+
+    /* Аватарка */
+    .avatar-box { position: relative; width: 118px; height: 118px; margin: 0 auto 12px; animation: avatarFloat 4.2s ease-in-out infinite; }
+    @keyframes avatarFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .avatar {
+      width: 100%; height: 100%; border-radius: 50%; padding: 3.5px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--gold));
+      box-shadow: 0 0 38px rgba(0, 229, 255, 0.38);
+    }
+    .avatar img {
+      width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; object-position: center 48%; transform: scale(1.04);
+      background: #121523; display: block;
+    }
+
+    h1 { font-size: 25px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 2px; }
+    .tg-link { display: inline-block; color: var(--cyan); text-decoration: none; font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+
+    .domains { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-bottom: 15px; }
+    .domain-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0; font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 12px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    }
+    .domain-btn.copy-wallet { background: rgba(0, 229, 255, 0.1); border-color: rgba(0, 229, 255, 0.34); color: var(--cyan); }
+
+    /* Статистика с живым курсом TON */
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 18px; padding: 11px 6px; margin-bottom: 15px;
+    }
+    .stats b { display: block; font-size: 18px; font-weight: 900; }
+    .stats b#tonRate { color: var(--green); }
+    .stats span { font-size: 11px; color: var(--muted); }
+
+    .cta { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+    .btn-tg-main, .btn-set-offer {
+      flex: 1; min-width: 155px; max-width: 245px; padding: 13px 14px; border-radius: 15px;
+      font-weight: 800; font-size: 13.5px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.18s;
+    }
+    .btn-tg-main { background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff; box-shadow: 0 8px 24px rgba(0, 114, 255, 0.35); }
+    .btn-set-offer { background: linear-gradient(135deg, #ff9f1c, #ffd166); color: #141108; box-shadow: 0 8px 24px rgba(255, 159, 28, 0.3); }
+
+    /* Поиск и фильтры */
+    .controls { margin-bottom: 14px; }
     .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .search {
-      flex: 1; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 14px; color: #fff; font-size: 14px; outline: none;
-    }
-    .view-btn {
-      background: var(--card); border: 1px solid var(--border); color: #fff;
-      font-size: 13px; font-weight: 700; padding: 0 12px; border-radius: 14px; cursor: pointer; white-space: nowrap;
-    }
-    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .search { flex: 1; padding: 12px 15px; border-radius: 15px; border: 1px solid var(--border); background: rgba(18, 21, 33, 0.92); color: #fff; font-size: 14px; outline: none; }
+    .search:focus { border-color: var(--cyan); }
+    .view-btn { padding: 0 14px; border-radius: 15px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
     .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      white-space: nowrap; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
-      color: var(--muted); font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-    }
-    .tab.active { background: rgba(0, 240, 255, 0.18); border-color: var(--cyan); color: #fff; }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .grid.two-cols { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .tab { white-space: nowrap; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: rgba(0, 229, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .tab.gold.active { background: rgba(255, 209, 102, 0.18); border-color: var(--gold); color: var(--gold); }
+
+    /* Сетка карточек */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 15px; }
+    .grid.compact { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .card {
-      background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 22px; padding: 12px;
-      display: flex; flex-direction: column; animation: cardIn 0.4s ease backwards;
+      background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 0;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      animation: cardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
-    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    .card.is-3636 { border: 1.5px solid rgba(255, 183, 3, 0.75); box-shadow: 0 0 24px rgba(255, 183, 3, 0.18); }
-    .card.selected { border-color: var(--cyan); box-shadow: 0 0 24px rgba(0, 240, 255, 0.35); }
-    .square {
-      position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 16px;
-      overflow: hidden; background: #141826; margin-bottom: 12px; display: block;
+    @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .card.s3636 {
+      border: 1.5px solid rgba(255, 209, 102, 0.85);
+      background: linear-gradient(165deg, rgba(42, 34, 21, 0.95), rgba(14, 17, 28, 0.97));
+      box-shadow: 0 12px 30px rgba(255, 209, 102, 0.16);
     }
-    .square img {
+    .card.s3636::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 209, 102, 0.16) 50%, transparent 70%);
+      transform: translateX(-100%); animation: holoShimmer 4.5s infinite; pointer-events: none; z-index: 4;
+    }
+    @keyframes holoShimmer { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(120%); } }
+    .card.selected { box-shadow: 0 0 0 2px var(--cyan), 0 14px 34px rgba(0, 229, 255, 0.32); }
+
+    /* Квадрат подарка: ровный фон во весь квадрат + плавное парение */
+    .img-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; cursor: zoom-in;
+      background: #131726;
+    }
+    .gift-anim {
       position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: center; transform: scale(1.05);
-      display: block; animation: gentleFloat 4.8s ease-in-out infinite;
+      object-fit: cover; object-position: center; z-index: 2;
+      pointer-events: none; animation: giftHover 4.5s ease-in-out infinite;
     }
-    @keyframes gentleFloat {
-      0%, 100% { transform: scale(1.05) translateY(0); }
-      50% { transform: scale(1.09) translateY(-3px); }
+    @keyframes giftHover {
+      0%, 100% { transform: scale(1.04) translateY(0); }
+      50% { transform: scale(1.08) translateY(-4px); }
     }
-    .badge-l {
-      position: absolute; top: 10px; left: 10px; background: rgba(10, 12, 20, 0.78);
-      backdrop-filter: blur(8px); border: 1px solid rgba(255, 183, 3, 0.55);
-      color: var(--gold); font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; z-index: 2;
+    .b-left, .b-right {
+      position: absolute; top: 10px; padding: 4px 9px; border-radius: 99px;
+      font-size: 10.5px; font-weight: 800; z-index: 3;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     }
-    .badge-r {
-      position: absolute; top: 10px; right: 10px; background: rgba(10, 12, 20, 0.75);
-      backdrop-filter: blur(8px); color: #93c5fd; font-size: 11px; font-weight: 700;
-      padding: 4px 9px; border-radius: 999px; z-index: 2;
-    }
-    .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .nft-title { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .grid.two-cols .nft-title { font-size: 14px; }
-    .nft-num { font-size: 14px; font-weight: 800; color: var(--gold); margin-left: 6px; }
-    .traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .grid.two-cols .traits { display: none; }
-    .trait { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 11px; padding: 7px 8px; }
-    .trait-lbl { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
-    .trait-val { font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .trait-pct { font-size: 11px; font-weight: 700; color: #38bdf8; margin-top: 1px; }
-    .btns { display: flex; gap: 8px; margin-top: auto; }
-    .btn-open {
-      flex: 1; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
-      color: #fff; font-size: 13px; font-weight: 700; padding: 10px 8px;
-      border-radius: 12px; text-align: center; text-decoration: none;
-    }
-    .grid.two-cols .btn-open { display: none; }
-    .btn-buy {
-      flex: 1.2; background: linear-gradient(135deg, #332712, #523d15);
-      border: 1px solid rgba(255, 183, 3, 0.55); color: #ffd166; font-size: 13px; font-weight: 700;
-      padding: 10px 8px; border-radius: 12px; text-align: center; text-decoration: none;
-    }
-    .btn-pick {
-      width: 40px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
-      color: #fff; font-size: 18px; font-weight: 700; border-radius: 12px; cursor: pointer;
-    }
-    .card.selected .btn-pick { background: var(--cyan); color: #000; border-color: var(--cyan); }
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 14, 23, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border); padding: 12px 16px 22px;
-      display: flex; justify-content: space-between; align-items: center; z-index: 50;
-    }
-    .sel-count { font-size: 14px; font-weight: 700; }
-    .btn-offer {
-      background: linear-gradient(135deg, #0096c7, #00b4d8); color: #fff; border: none;
-      font-size: 14px; font-weight: 700; padding: 11px 18px; border-radius: 999px; cursor: pointer;
-    }
-    .toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-60px);
-      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--cyan); color: #fff;
-      padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      opacity: 0; transition: all 0.25s ease; z-index: 100; pointer-events: none;
-    }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-  </style>
-</head>
+    .b-left { left: 10px; background: rgba(8, 10, 18, 0.78); color: #fff; border: 1px solid rgba(255, 255, 255, 0.12); }
+    .b-left.gold { background: linear-gradient(135deg, #ff9f1c, #ffd166); color: #141108; border: none; }
+    .b-right { right: 10px; background: rgba(8, 10, 18, 0.75); color: var(--cyan); border: 1px solid rgba(255, 255, 255, 0.12); }
+
+    .card-body { padding: 13px 13px 14px; display: flex; flex-direction: column; flex: 1; }
+    .grid.compact .card-body { padding: 10px; }
 <body>
   <canvas id="bg-canvas"></canvas>
-  <div class="bg-glow"></div>
+  <div class="bg-mesh"></div>
 
   <div class="wrap">
-    <div class="header">
-      <div class="avatar"><div class="avatar-core">777</div></div>
-      <div class="name">tradeid777</div>
-      <div class="handle">@tradeid777 • 9 NFT Gifts</div>
+    <div class="header-card">
+      <div class="top-bar">
+        <div class="pill-live" onclick="copyTxt('tradeid-777.ton')"><span class="dot"></span> TON NFT LIVE</div>
+        <div class="top-actions">
+          <button class="flex-btn" onclick="copyTxt(window.location.href)">🔗 Поделиться</button>
+        </div>
+      </div>
+
+      <div class="avatar-box">
+        <div class="avatar">
+          <img id="userAvatar" alt="tradeid777" />
+        </div>
+      </div>
+
+      <h1>tradeid777 / gleb</h1>
+      <a id="tgProfileLink" href="#" target="_blank" class="tg-link">@tradeid777</a>
+
       <div class="domains">
-        <div class="pill" onclick="copyText('tradeid-777.ton')">💎 tradeid-777.ton</div>
-        <div class="pill" onclick="copyText('crystalmoon.ton')">🌙 crystalmoon.ton</div>
+        <button class="domain-btn copy-wallet" onclick="copyTxt('tradeid-777.ton')">💎 tradeid-777.ton</button>
+        <button class="domain-btn" onclick="copyTxt('crystalmoon.ton')">🌙 crystalmoon.ton</button>
       </div>
-      <div class="top-btns">
-        <a id="tgMainLink" href="#" target="_blank" class="btn-tg">Написать в Telegram</a>
-        <button class="btn-copy" onclick="copyText(window.location.href)">🔗 Ссылка</button>
+
+      <div class="stats">
+        <div><b>9</b><span>Всего NFT</span></div>
+        <div><b>4</b><span>Сет #3636</span></div>
+        <div><b id="tonRate">$...</b><span>Курс TON</span></div>
+      </div>
+
+      <div class="cta">
+        <a id="tgChatBtn" href="#" target="_blank" class="btn-tg-main">✈️ Написать в ЛС</a>
+        <a id="tgSetBtn" href="#" target="_blank" class="btn-set-offer">🔥 Оффер на сет #3636</a>
       </div>
     </div>
 
-    <div class="search-row">
-      <input id="search" class="search" type="text" placeholder="Поиск по названию, номеру или фону..." />
-      <button id="viewToggle" class="view-btn">2 в ряд</button>
-    </div>
-
-    <div class="tabs">
-      <button class="tab active" data-filter="all">Все (9)</button>
-      <button class="tab" data-filter="3636">🔥 Сет #3636 (4)</button>
-      <button class="tab" data-filter="rare">💎 Остальные (5)</button>
+    <div class="controls">
+      <div class="search-row">
+        <input id="search" class="search" type="text" placeholder="Поиск по названию, номеру или фону..." />
+        <button id="viewBtn" class="view-btn">2 в ряд</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-f="all">Все (9)</button>
+        <button class="tab gold" data-f="3636">🔥 Сет #3636 (4)</button>
+        <button class="tab" data-f="rare">💎 Остальные (5)</button>
+      </div>
     </div>
 
     <div id="grid" class="grid"></div>
   </div>
 
+  <div id="modal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box">
+      <div id="mImgBox" class="modal-img"><img id="mImg" alt="" /></div>
+      <h3 id="mTitle" style="font-size:19px;font-weight:900;margin-bottom:4px;"></h3>
+      <p id="mSub" style="font-size:13px;color:var(--muted);margin-bottom:14px;"></p>
+      <div style="display:flex;gap:8px;">
+        <a id="mOpen" href="#" target="_blank" class="btn-open" style="flex:1;">В Telegram ↗</a>
+        <a id="mBuy" href="#" target="_blank" class="btn-buy" style="flex:1;">Купить</a>
+      </div>
+    </div>
+  </div>
+
   <div class="bottom-bar">
-    <div id="selCount" class="sel-count">Выбрано: 0 NFT</div>
+    <div id="selTxt" style="font-size:14px;font-weight:800;">Выбрано: 0 NFT</div>
     <button id="offerBtn" class="btn-offer">Предложить оффер ↗</button>
   </div>
 
@@ -212,162 +259,134 @@
     const TG_NFT = TG_BASE + "nft/";
     const CDN_GIFT = H + "nft." + "fragment." + "com/gift/";
 
-    document.getElementById("tgMainLink").href = TG_BASE + TG_USER;
+    const avImg = document.getElementById("userAvatar");
+    avImg.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
+    avImg.onerror = function () {
+      if (!this.dataset.alt) {
+        this.dataset.alt = "1";
+        this.src = TG_BASE + "i/userpic/160/" + TG_USER + ".jpg";
+      } else {
+        this.onerror = null;
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 120 120'><rect width='120' height='120' fill='%23121523'/><text x='60' y='72' font-size='40' font-family='sans-serif' font-weight='900' fill='%2300e5ff' text-anchor='middle'>777</text></svg>";
+      }
+    };
 
-    const GIFTS = [
-      { slug: "FreshSocks-3636", name: "Fresh Socks", num: "3636", is3636: true, tag: "SET #3636", bg: "Black", bgPct: "1.5%", model: "Classic", modelPct: "2%", sym: "Star", symPct: "1%" },
-      { slug: "LolPop-3636", name: "Lol Pop", num: "3636", is3636: true, tag: "SET #3636", bg: "Neon Blue", bgPct: "1.5%", model: "Chocolate", modelPct: "2%", sym: "Lollipop", symPct: "0.8%" },
-      { slug: "TimelessBook-3636", name: "Timeless Book", num: "3636", is3636: true, tag: "SET #3636", bg: "Gunmetal", bgPct: "1.5%", model: "Crazy Book", modelPct: "2%", sym: "Cicada", symPct: "0.6%" },
-      { slug: "StellarRocket-3636", name: "Stellar Rocket", num: "3636", is3636: true, tag: "SET #3636", bg: "French Violet", bgPct: "1.5%", model: "Cosmos", modelPct: "1.5%", sym: "Orbit", symPct: "1.2%" },
-      { slug: "MirageLamp-192", name: "Mirage Lamp", num: "192", is3636: false, tag: "Low Mint", bg: "Navy Blue", bgPct: "1.5%", model: "Genie", modelPct: "1%", sym: "Moon", symPct: "1.4%" },
-      { slug: "SnoopDogg-7879", name: "Snoop Dogg", num: "7879", is3636: false, tag: "Collab", bg: "Black", bgPct: "1.5%", model: "West Coast", modelPct: "1.5%", sym: "Crown", symPct: "1%" },
-      { slug: "ChillFlame-3434", name: "Chill Flame", num: "3434", is3636: false, tag: "Double #", bg: "Amber", bgPct: "1.5%", model: "Ice Fire", modelPct: "1.8%", sym: "Spark", symPct: "1.5%" },
-      { slug: "PoolFloat-8787", name: "Pool Float", num: "8787", is3636: false, tag: "Double #", bg: "Aqua", bgPct: "1.5%", model: "Flamingo", modelPct: "2%", sym: "Wave", symPct: "1.3%" },
-      { slug: "BowTie-7876", name: "Bow Tie", num: "7876", is3636: false, tag: "Rare", bg: "Burgundy", bgPct: "1.5%", model: "Velvet", modelPct: "1.5%", sym: "Diamond", symPct: "1.1%" }
+    document.getElementById("tgProfileLink").href = TG_BASE + TG_USER;
+    document.getElementById("tgChatBtn").href = TG_BASE + TG_USER;
+    document.getElementById("tgSetBtn").href = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Привет! Хочу предложить оффер за весь сет #3636");
+
+    async function loadTonRate() {
+      const el = document.getElementById("tonRate");
+      try {
+        const res = await fetch(H + "https://coingecko.com");
+        const data = await res.json();
+        const price = data["the-open-network"] && data["the-open-network"].usd;
+        el.textContent = price ? ("$" + price.toFixed(2)) : "LIVE";
+      } catch (e) {
+        el.textContent = "LIVE";
+      }
+    }
+    loadTonRate();
+
+    const BG_GRADIENTS = {
+      "Black": "radial-gradient(circle at 50% 45%, #2b3040 0%, #11131a 100%)",
+      "Neon Blue": "radial-gradient(circle at 50% 45%, #00b4d8 0%, #03045e 100%)",
+      "Gunmetal": "radial-gradient(circle at 50% 45%, #4a5568 0%, #1a202c 100%)",
+      "French Violet": "radial-gradient(circle at 50% 45%, #7b2cbf 0%, #240046 100%)",
+      "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)",
+      "Amber": "radial-gradient(circle at 50% 45%, #f4a261 0%, #3d2008 100%)",
+      "Aqua": "radial-gradient(circle at 50% 45%, #00f5d4 0%, #083344 100%)",
+      "Burgundy": "radial-gradient(circle at 50% 45%, #9b2226 0%, #2b090b 100%)"
+    };
+
+    const ITEMS = [
+      { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", s3636: true, tag: "SET #3636", bg: "Black", bgP: "1.5%", m: "Classic", mP: "2%", sym: "Star", symP: "1%" },
+      { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "1.5%", m: "Chocolate", mP: "2%", sym: "Lollipop", symP: "0.8%" },
+      { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
+      { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.5%", m: "Cosmos", mP: "1.5%", sym: "Orbit", symP: "1.2%" },
+      { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
+      { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", s3636: false, tag: "Collab", bg: "Black", bgP: "1.5%", m: "West Coast", mP: "1.5%", sym: "Crown", symP: "1%" },
+      { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", s3636: false, tag: "Double #", bg: "Amber", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
+      { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", s3636: false, tag: "Double #", bg: "Aqua", bgP: "1.5%", m: "Flamingo", mP: "2%", sym: "Wave", symP: "1.3%" },
+      { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", s3636: false, tag: "Rare", bg: "Burgundy", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
     ];
 
-    let activeFilter = "all";
-    let isTwoCols = false;
-    const selectedSlugs = new Set();
+    let curTab = "all";
+    let isCompact = false;
+    const picked = new Array();
 
     const grid = document.getElementById("grid");
-    const searchInput = document.getElementById("search");
-    const viewToggle = document.getElementById("viewToggle");
-    const selCountEl = document.getElementById("selCount");
+    const search = document.getElementById("search");
+    const viewBtn = document.getElementById("viewBtn");
+    const selTxt = document.getElementById("selTxt");
 
-    function handleImgFallback(img, lowerSlug) {
-      const step = Number(img.dataset.step || 0);
-      if (step === 0) {
-        img.dataset.step = "1";
-        img.src = CDN_GIFT + lowerSlug + ".medium.webp";
-      } else if (step === 1) {
-        img.dataset.step = "2";
-        img.src = CDN_GIFT + lowerSlug + ".small.jpg";
+    function fixImg(img, low) {
+      const st = Number(img.dataset.st || 0);
+      if (st === 0) {
+        img.dataset.st = "1";
+        img.src = CDN_GIFT + low + ".medium.webp";
+      } else if (st === 1) {
+        img.dataset.st = "2";
+        img.src = CDN_GIFT + low + ".small.jpg";
       } else {
         img.onerror = null;
       }
     }
 
-    function render() {
-      const q = searchInput.value.trim().toLowerCase();
+    function openModal(it, imgUrl, nftUrl, buyUrl, bgStyle) {
+      document.getElementById("mImgBox").style.background = bgStyle;
+      document.getElementById("mImg").src = imgUrl;
+      document.getElementById("mTitle").textContent = it.n + " #" + it.num;
+      document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
+      document.getElementById("mOpen").href = nftUrl;
+      document.getElementById("mBuy").href = buyUrl;
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function draw() {
+      const q = search.value.trim().toLowerCase();
       grid.innerHTML = "";
 
-      const filtered = GIFTS.filter(g => {
-        const matchTab = activeFilter === "all" || (activeFilter === "3636" && g.is3636) || (activeFilter === "rare" && !g.is3636);
-        const matchQ = g.name.toLowerCase().includes(q) || g.num.includes(q) || g.bg.toLowerCase().includes(q);
-        return matchTab && matchQ;
-      });
-
-      filtered.forEach((g, idx) => {
-        const lowerSlug = g.slug.toLowerCase();
-        const nftUrl = TG_NFT + g.slug;
-        const imgUrl = CDN_GIFT + lowerSlug + ".large.webp";
-        const buyText = encodeURIComponent("Привет! Хочу купить " + g.name + " #" + g.num + " (" + nftUrl + ")");
-        const buyUrl = TG_BASE + TG_USER + "?text=" + buyText;
-        const isSelected = selectedSlugs.has(g.slug);
+      ITEMS.filter(function (g) {
+        const okTab = curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636);
+        const okQ = g.n.toLowerCase().includes(q) || g.num.includes(q) || g.bg.toLowerCase().includes(q);
+        return okTab && okQ;
+      }).forEach(function (it, idx) {
+        const low = it.slug.toLowerCase();
+        const nftUrl = TG_NFT + it.slug;
+        const imgUrl = CDN_GIFT + low + ".large.webp";
+        const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Привет! Хочу купить " + it.n + " #" + it.num + " (" + nftUrl + ")");
+        const isSel = picked.indexOf(it.id) !== -1;
+        const bgStyle = BG_GRADIENTS[it.bg] || "radial-gradient(circle, #1e2438, #0f121d)";
 
         const card = document.createElement("div");
-        card.className = "card" + (g.is3636 ? " is-3636" : "") + (isSelected ? " selected" : "");
+        card.className = "card" + (it.s3636 ? " s3636" : "") + (isSel ? " selected" : "");
         card.style.animationDelay = (idx * 0.04) + "s";
 
-        card.innerHTML = `
-          <a href="${nftUrl}" target="_blank" class="square">
-            <span class="badge-l">${g.is3636 ? "🔥 " + g.tag : "✨ " + g.tag}</span>
-            <span class="badge-r">${g.bg}</span>
-            <img src="${imgUrl}" alt="${g.name}" loading="lazy" data-step="0" onerror="handleImgFallback(this, '${lowerSlug}')" />
-          </a>
-          <div class="title-row">
-            <div class="nft-title">${g.name}</div>
-            <div class="nft-num">#${g.num}</div>
-          </div>
-          <div class="traits">
-            <div class="trait"><div class="trait-lbl">Модель</div><div class="trait-val">${g.model}</div><div class="trait-pct">${g.modelPct}</div></div>
-            <div class="trait"><div class="trait-lbl">Фон</div><div class="trait-val">${g.bg}</div><div class="trait-pct">${g.bgPct}</div></div>
-            <div class="trait"><div class="trait-lbl">Узор</div><div class="trait-val">${g.sym}</div><div class="trait-pct">${g.symPct}</div></div>
-          </div>
-          <div class="btns">
-            <a href="${nftUrl}" target="_blank" class="btn-open">Открыть ↗</a>
-            <a href="${buyUrl}" target="_blank" class="btn-buy">Купить</a>
-            <button class="btn-pick" data-slug="${g.slug}">${isSelected ? "✓" : "+"}</button>
-          </div>
-        `;
+        const wrap = document.createElement("div");
+        wrap.className = "img-wrap";
+        wrap.style.background = bgStyle;
+        wrap.onclick = function () { openModal(it, imgUrl, nftUrl, buyUrl, bgStyle); };
 
-        card.querySelector(".btn-pick").addEventListener("click", () => {
-          if (selectedSlugs.has(g.slug)) selectedSlugs.delete(g.slug);
-          else selectedSlugs.add(g.slug);
-          selCountEl.textContent = "Выбрано: " + selectedSlugs.size + " NFT";
-          render();
-        });
+        const bL = document.createElement("span");
+        bL.className = "b-left" + (it.s3636 ? " gold" : "");
+        bL.textContent = (it.s3636 ? "🔥 " : "✨ ") + it.tag;
 
-        grid.appendChild(card);
-      });
-    }
+        const bR = document.createElement("span");
+        bR.className = "b-right";
+        bR.textContent = it.bg;
 
-    document.querySelectorAll(".tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeFilter = btn.dataset.filter;
-        render();
-      });
-    });
+        const im = document.createElement("img");
+        im.className = "gift-anim";
+        im.src = imgUrl;
+        im.alt = it.n;
+        im.loading = "lazy";
+        im.dataset.st = "0";
+        im.onerror = function () { fixImg(this, low); };
 
-    viewToggle.addEventListener("click", () => {
-      isTwoCols = !isTwoCols;
-      grid.classList.toggle("two-cols", isTwoCols);
-      viewToggle.textContent = isTwoCols ? "1 в ряд" : "2 в ряд";
-    });
+        wrap.append(bL, bR, im);
 
-    searchInput.addEventListener("input", render);
+        const body = document.createElement("div");
+        body.className = "card-body";
 
-    document.getElementById("offerBtn").addEventListener("click", () => {
-      if (selectedSlugs.size === 0) {
-        window.open(TG_BASE + TG_USER, "_blank");
-        return;
-      }
-      const list = Array.from(selectedSlugs).map(s => TG_NFT + s).join("\n");
-      const text = encodeURIComponent("Привет! Хочу предложить оффер за эти NFT:\n" + list);
-      window.open(TG_BASE + TG_USER + "?text=" + text, "_blank");
-    });
-
-    function copyText(txt) {
-      navigator.clipboard.writeText(txt).then(() => {
-        const toast = document.getElementById("toast");
-        toast.textContent = "Скопировано: " + txt;
-        toast.classList.add("show");
-        setTimeout(() => toast.classList.remove("show"), 2000);
-      });
-    }
-
-    const canvas = document.getElementById("bg-canvas");
-    const ctx = canvas.getContext("2d");
-    let dots = [];
-    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener("resize", resize);
-    resize();
-
-    for (let i = 0; i < 38; i++) {
-      dots.push({
-        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-        r: Math.random() * 1.6 + 0.5,
-        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
-        c: i % 3 === 0 ? "#00f0ff" : i % 3 === 1 ? "#9d4edd" : "#ffb703"
-      });
-    }
-
-    function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      dots.forEach(d => {
-        d.x += d.vx; d.y += d.vy;
-        if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
-        if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
-        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = d.c; ctx.globalAlpha = 0.55; ctx.fill();
-      });
-      requestAnimationFrame(animate);
-    }
-    animate();
-    render();
-  </script>
-</body>
-</html>
+        const tRow = document.createElement("div");
