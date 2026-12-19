@@ -181,3 +181,49 @@
         var bi = document.createElement("img"); bi.className = "gift-bg"; bi.src = ip + it.s + ".large.webp&output=webp"; bi.onerror = function() { this.style.display = "none"; };
         var lp = document.createElement("lottie-player"); lp.className = "gift-anim"; lp.setAttribute("src", jp + encodeURIComponent(it.s + ".lottie.json")); lp.setAttribute("background", "transparent"); lp.setAttribute("speed", "1"); lp.setAttribute("loop", ""); lp.setAttribute("autoplay", "");
         var tgB = document.createElement("span"); tgB.className = "b-left" + (it.s36 ? " gold" : ""); tgB.textContent = it.tag;
+        wr.append(bi, lp, tgB);
+        var tr = document.createElement("div"); tr.className = "title-row";
+        var h2 = document.createElement("h2"); h2.textContent = it.n;
+        var sp = document.createElement("span"); sp.textContent = "#" + it.num; tr.append(h2, sp);
+        var prs = document.createElement("div"); prs.className = "traits";
+        addTrait(prs, "Модель", it.m, it.mp); addTrait(prs, "Фон", it.b, it.bp); addTrait(prs, "Узор", it.sym, it.sp);
+        var bs = document.createElement("div"); bs.className = "btns"; bs.style.gridTemplateColumns = "1fr 1fr";
+        var a1 = document.createElement("a"); a1.className = "btn-open"; a1.href = gl; a1.target = "_blank"; a1.textContent = "В Telegram ↗";
+        var a2 = document.createElement("a"); a2.className = "btn-buy"; a2.href = bl; a2.target = "_blank"; a2.textContent = "Купить / Обмен"; a2.onclick = notifyTg;
+        bs.append(a1, a2); box.append(cl, wr, tr, prs, bs);
+        document.getElementById("modal").classList.add("open");
+      };
+      window.closeModal = function() { document.getElementById("modal").classList.remove("open"); document.getElementById("modalBox").innerHTML = ""; };
+      window.draw = function() {
+        var q = document.getElementById("q").value.trim().toLowerCase(), grid = document.getElementById("grid"); grid.innerHTML = "";
+        gifts.filter(function(g) {
+          if (tab === "3636" && !g.s36) return false;
+          if (tab === "rare" && !g.rare) return false;
+          if (!q) return true;
+          return g.n.toLowerCase().includes(q) || g.num.includes(q) || g.b.toLowerCase().includes(q) || g.m.toLowerCase().includes(q);
+        }).forEach(function(it, idx) {
+          var isSel = picked.indexOf(it.id) > -1, gl = tg + "nft/" + it.g, bl = tg + "tradeid777?text=" + encodeURIComponent("Привет! Интересует твой NFT-гифт " + it.n + " #" + it.num + " (" + gl + "). Хочу купить или обменять!");
+          var card = document.createElement("div"); card.className = "card" + (it.s36 ? " s3636" : "") + (isSel ? " selected" : ""); card.style.animationDelay = (idx * 0.045) + "s";
+          var wr = document.createElement("div"); wr.className = "img-wrap"; wr.style.background = it.grad; wr.onclick = function() { openModal(it.id); };
+          var bi = document.createElement("img"); bi.className = "gift-bg"; bi.src = ip + it.s + ".large.webp&output=webp"; bi.alt = it.n; bi.onerror = function() { this.style.display = "none"; };
+          var lp = document.createElement("lottie-player"); lp.className = "gift-anim"; lp.setAttribute("src", jp + encodeURIComponent(it.s + ".lottie.json")); lp.setAttribute("background", "transparent"); lp.setAttribute("speed", "1"); lp.setAttribute("loop", ""); lp.setAttribute("autoplay", "");
+          var bL = document.createElement("span"); bL.className = "b-left" + (it.s36 ? " gold" : ""); bL.textContent = it.tag;
+          var bR = document.createElement("span"); bR.className = "b-right"; bR.textContent = it.b; wr.append(bi, lp, bL, bR);
+          var inf = document.createElement("div");
+          var tr = document.createElement("div"); tr.className = "title-row";
+          var h2 = document.createElement("h2"); h2.textContent = it.n;
+          var sp = document.createElement("span"); sp.textContent = "#" + it.num; tr.append(h2, sp);
+          var prs = document.createElement("div"); prs.className = "traits";
+          addTrait(prs, "Модель", it.m, it.mp); addTrait(prs, "Фон", it.b, it.bp); addTrait(prs, "Узор", it.sym, it.sp);
+          var bs = document.createElement("div"); bs.className = "btns";
+          var a1 = document.createElement("a"); a1.className = "btn-open"; a1.href = gl; a1.target = "_blank"; a1.textContent = "Открыть ↗";
+          var a2 = document.createElement("a"); a2.className = "btn-buy"; a2.href = bl; a2.target = "_blank"; a2.textContent = "Купить"; a2.onclick = notifyTg;
+          var b3 = document.createElement("button"); b3.className = "btn-pick"; b3.textContent = isSel ? "✓" : "+"; b3.onclick = function() { togglePick(it.id); };
+          bs.append(a1, a2, b3); inf.append(tr, prs, bs); card.append(wr, inf); grid.appendChild(card);
+        });
+      };
+      draw();
+    })();
+  </script>
+</body>
+</html>
