@@ -83,6 +83,13 @@
     .modal.open { display:flex; }
     .modal-box { width:100%; max-width:390px; background:#101422; border:1px solid rgba(255,255,255,0.14); border-radius:26px; padding:14px; text-align:center; }
     .modal-img { width:100%; aspect-ratio:1/1; border-radius:18px; overflow:hidden; margin-bottom:12px; }
+    .modal-img img { width:100%; height:100%; object-fit:cover; }
+    .bottom-bar { position:fixed; bottom:0; left:0; right:0; background:rgba(10,12,20,0.92); backdrop-filter:blur(18px); border-top:1px solid var(--border); padding:12px 16px 22px; display:flex; justify-content:space-between; align-items:center; z-index:50; }
+    .btn-offer { background:linear-gradient(135deg,#00c6ff,#0072ff); color:#fff; border:none; font-size:13.5px; font-weight:800; padding:11px 18px; border-radius:99px; cursor:pointer; }
+    .toast { position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-60px); background:rgba(15,23,42,0.96); border:1px solid var(--cyan); color:#fff; padding:9px 18px; border-radius:99px; font-size:13px; font-weight:700; opacity:0; transition:0.25s; z-index:100; pointer-events:none; }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+  </style>
+</head>
 <body>
   <canvas id="bg-canvas"></canvas>
   <div class="bg-mesh"></div>
@@ -285,12 +292,135 @@
         im.src = imgUrl;
         im.alt = it.n;
         im.loading = "lazy";
-        im.dataset.st = "0";
-        im.onerror = function () { fixImg(this, low); };
-
+                im.onerror = function () { fixImg(this, low); };
         wrap.append(bL, bR, im);
 
         const body = document.createElement("div");
         body.className = "card-body";
 
         const tRow = document.createElement("div");
+        tRow.className = "title-row";
+        const h2 = document.createElement("h2");
+        h2.textContent = it.n;
+        const sp = document.createElement("span");
+        sp.textContent = "#" + it.num;
+        tRow.append(h2, sp);
+
+        const traits = document.createElement("div");
+        traits.className = "traits";
+        function addTrait(lbl, val, pct) {
+          const d = document.createElement("div");
+          d.className = "trait";
+          const sm = document.createElement("small");
+          sm.textContent = lbl;
+          const b = document.createElement("b");
+          b.textContent = val;
+          const em = document.createElement("em");
+          em.textContent = pct;
+          d.append(sm, b, em);
+          traits.appendChild(d);
+        }
+        addTrait("Модель", it.m, it.mP);
+        addTrait("Фон", it.bg, it.bgP);
+        addTrait("Узор", it.sym, it.symP);
+
+        const btns = document.createElement("div");
+        btns.className = "btns";
+
+        const aOpen = document.createElement("a");
+        aOpen.className = "btn-open";
+        aOpen.href = nftUrl;
+        aOpen.target = "_blank";
+        aOpen.textContent = "Открыть ↗";
+
+        const aBuy = document.createElement("a");
+        aBuy.className = "btn-buy";
+        aBuy.href = buyUrl;
+        aBuy.target = "_blank";
+        aBuy.textContent = "Купить";
+
+        const bPick = document.createElement("button");
+        bPick.className = "btn-pick";
+        bPick.textContent = isSel ? "✓" : "+";
+        bPick.onclick = function () {
+          const pos = picked.indexOf(it.id);
+          if (pos === -1) picked.push(it.id);
+          else picked.splice(pos, 1);
+          selTxt.textContent = "Выбрано: " + picked.length + " NFT";
+          draw();
+        };
+
+        btns.append(aOpen, aBuy, bPick);
+        body.append(tRow, traits, btns);
+        card.append(wrap, body);
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.onclick = function () {
+        document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("active"); });
+        t.classList.add("active");
+        curTab = t.dataset.f;
+        draw();
+      };
+    });
+
+    viewBtn.onclick = function () {
+      isCompact = !isCompact;
+      grid.classList.toggle("compact", isCompact);
+      viewBtn.textContent = isCompact ? "1 в ряд" : "2 в ряд";
+    };
+
+    search.oninput = draw;
+
+    document.getElementById("offerBtn").onclick = function () {
+      if (!picked.length) {
+        window.open(TG_BASE + TG_USER, "_blank");
+        return;
+      }
+      const links = ITEMS.filter(function (x) { return picked.indexOf(x.id) !== -1; }).map(function (x) { return TG_NFT + x.slug; }).join("\n");
+      window.open(TG_BASE + TG_USER + "?text=" + encodeURIComponent("Привет! Предлагаю оффер за:\n" + links), "_blank");
+    };
+
+    function copyTxt(t) {
+      navigator.clipboard.writeText(t).then(function () {
+        const el = document.getElementById("toast");
+        el.textContent = "Скопировано: " + t;
+        el.classList.add("show");
+        setTimeout(function () { el.classList.remove("show"); }, 2000);
+      });
+    }
+
+    const cv = document.getElementById("bg-canvas");
+    const cx = cv.getContext("2d");
+    const pts = [];
+    function sz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+    window.addEventListener("resize", sz);
+    sz();
+
+    for (let i = 0; i < 34; i++) {
+      pts.push({
+        x: Math.random() * cv.width, y: Math.random() * cv.height,
+        r: Math.random() * 1.5 + 0.5,
+        vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+        c: i % 3 === 0 ? "#00e5ff" : i % 3 === 1 ? "#9d4edd" : "#ffd166"
+      });
+    }
+
+    function anim() {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      pts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > cv.width) p.vx *= -1;
+        if (p.y < 0 || p.y > cv.height) p.vy *= -1;
+        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        cx.fillStyle = p.c; cx.globalAlpha = 0.5; cx.fill();
+      });
+      requestAnimationFrame(anim);
+    }
+    anim();
+    draw();
+  </script>
+</body>
+</html>
