@@ -235,22 +235,75 @@ document.head.appendChild(s);
       });
       a.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
     }
-        function makeTgFrame(nftUrl, isModal) {
-      const ifr = document.createElement("iframe");
-      ifr.src = nftUrl + "?embed=1&userpic=0";
-      if (!isModal) ifr.loading = "lazy";
-      ifr.setAttribute("scrolling", "no");
-      ifr.style.cssText = isModal
-        ? "position:absolute;top:-54px;left:0;width:100%;height:calc(100% + 260px);border:0;z-index:2;"
-        : "position:absolute;top:-50px;left:0;width:100%;height:calc(100% + 250px);border:0;z-index:2;pointer-events:none;";
-      return ifr;
+            const pakoScript = document.createElement("script");
+    pakoScript.src = H + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/pako/2.1.0/pako.min.js";
+    const pakoReady = new Promise(r => { pakoScript.onload = r; pakoScript.onerror = r; });
+    document.head.appendChild(pakoScript);
+
+    const animMemCache = {};
+    async function getGiftAnim(slug) {
+      if (animMemCache[slug]) return animMemCache[slug];
+      const low = slug.toLowerCase();
+      const targets = new Array(CDN_GIFT + low + ".tgs", CDN_GIFT + low + ".lottie.json");
+      const proxies = new Array(
+        u => u,
+        u => H + ["corsproxy", "io"].join(".") + "/?" + encodeURIComponent(u),
+        u => H + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(u),
+        u => H + ["api", "codetabs", "com"].join(".") + "/v1/proxy?quest=" + encodeURIComponent(u)
+      );
+
+      for (const t of targets) {
+        for (const wrapUrl of proxies) {
+          try {
+            const res = await fetch(wrapUrl(t));
+            if (!res.ok) continue;
+            const buf = await res.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            if (!bytes.length) continue;
+            const txt = (bytes[0] === 0x1f && bytes[1] === 0x8b && window.pako)
+              ? window.pako.ungzip(bytes, { to: "string" })
+              : new TextDecoder("utf-8").decode(bytes);
+            const json = JSON.parse(txt);
+            if (json && Array.isArray(json.layers)) {
+              animMemCache[slug] = json;
+              return json;
+            }
+          } catch (e) {}
+        }
+      }
+      return null;
+    }
+
+    async function playTgs(box, slug, img) {
+      await Promise.all([lottieReady, pakoReady]);
+      if (!window.lottie) return;
+      const data = await getGiftAnim(slug);
+      if (!data || !box.isConnected) return;
+
+      const div = document.createElement("div");
+      div.style.cssText = "position:absolute;inset:-6%;width:112%;height:112%;z-index:3;pointer-events:none;";
+      box.appendChild(div);
+      const anim = window.lottie.loadAnimation({
+        container: div,
+        renderer: "svg",
+        loop: true,
+        autoplay: true,
+        animationData: JSON.parse(JSON.stringify(data))
+      });
+      anim.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
     }
 
     function openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle) {
       const mBox = document.getElementById("mImgBox");
       mBox.innerHTML = "";
       mBox.style.cssText = "position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:1/1;margin-bottom:12px;background:" + bgStyle;
-      mBox.appendChild(makeTgFrame(nftUrl, true));
+      const mImg = document.createElement("img");
+      mImg.referrerPolicy = "no-referrer";
+      mImg.src = imgUrl;
+      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 0.25s;";
+      mImg.onerror = function () { this.src = hdImg(CDN_GIFT + it.slug.toLowerCase() + ".medium.jpg"); };
+      mBox.appendChild(mImg);
+      playTgs(mBox, it.slug, mImg);
 
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
       document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
@@ -264,7 +317,9 @@ document.head.appendChild(s);
       grid.innerHTML = "";
       ITEMS.filter(g => (curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636)) && (g.n.toLowerCase().includes(q) || g.num.includes(q) || g.bg.toLowerCase().includes(q) || g.m.toLowerCase().includes(q)))
         .forEach(it => {
+          const low = it.slug.toLowerCase();
           const nftUrl = TG_NFT + it.slug;
+          const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
           const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Интересует " + it.n + " #" + it.num + " (" + nftUrl + ")");
           const isSel = picked.includes(it.id);
           const bgStyle = BG_GRADIENTS[it.bg] || "#141826";
@@ -275,9 +330,17 @@ document.head.appendChild(s);
           const wrap = document.createElement("div");
           wrap.className = "img-wrap";
           wrap.style.background = bgStyle;
-          wrap.onclick = () => openModal(it, "", "", nftUrl, buyUrl, bgStyle);
+          wrap.onclick = () => openModal(it, imgUrl, "", nftUrl, buyUrl, bgStyle);
+
+          const im = document.createElement("img");
+          im.className = "gift-anim";
+          im.referrerPolicy = "no-referrer";
+          im.src = imgUrl;
+          im.onerror = function () { this.src = hdImg(CDN_GIFT + low + ".medium.jpg"); };
+
           wrap.innerHTML = '<span class="b-left' + (it.s3636 ? ' gold' : '') + '">' + (it.s3636 ? '🔥 ' : '✨ ') + it.tag + '</span><span class="b-right">' + it.bg + '</span>';
-          wrap.appendChild(makeTgFrame(nftUrl, false));
+          wrap.appendChild(im);
+          playTgs(wrap, it.slug, im);
 
           const body = document.createElement("div");
           body.className = "card-body";
