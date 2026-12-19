@@ -235,18 +235,23 @@ document.head.appendChild(s);
       });
       a.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
     }
+        function makeTgFrame(nftUrl, isModal) {
+      const ifr = document.createElement("iframe");
+      ifr.src = nftUrl + "?embed=1&userpic=0";
+      if (!isModal) ifr.loading = "lazy";
+      ifr.setAttribute("scrolling", "no");
+      ifr.style.cssText = isModal
+        ? "position:absolute;top:-54px;left:0;width:100%;height:calc(100% + 260px);border:0;z-index:2;"
+        : "position:absolute;top:-50px;left:0;width:100%;height:calc(100% + 250px);border:0;z-index:2;pointer-events:none;";
+      return ifr;
+    }
 
     function openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle) {
       const mBox = document.getElementById("mImgBox");
       mBox.innerHTML = "";
       mBox.style.cssText = "position:relative;overflow:hidden;border-radius:18px;width:100%;aspect-ratio:1/1;margin-bottom:12px;background:" + bgStyle;
-      const mImg = document.createElement("img");
-      mImg.referrerPolicy = "no-referrer";
-      mImg.src = imgUrl;
-      mImg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
-      mImg.onerror = function () { this.src = hdImg(CDN_GIFT + it.slug.toLowerCase() + ".medium.jpg"); };
-      mBox.appendChild(mImg);
-      runAnim(mBox, lottieUrl, mImg);
+      mBox.appendChild(makeTgFrame(nftUrl, true));
+
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
       document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
       document.getElementById("mOpen").href = nftUrl;
@@ -259,30 +264,20 @@ document.head.appendChild(s);
       grid.innerHTML = "";
       ITEMS.filter(g => (curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636)) && (g.n.toLowerCase().includes(q) || g.num.includes(q) || g.bg.toLowerCase().includes(q) || g.m.toLowerCase().includes(q)))
         .forEach(it => {
-          const low = it.slug.toLowerCase();
           const nftUrl = TG_NFT + it.slug;
-          const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
-          const lottieUrl = CDN_GIFT + low + ".lottie.json";
           const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Интересует " + it.n + " #" + it.num + " (" + nftUrl + ")");
           const isSel = picked.includes(it.id);
           const bgStyle = BG_GRADIENTS[it.bg] || "#141826";
 
           const card = document.createElement("div");
           card.className = "card" + (it.s3636 ? " s3636" : "") + (isSel ? " selected" : "");
+
           const wrap = document.createElement("div");
           wrap.className = "img-wrap";
           wrap.style.background = bgStyle;
-          wrap.onclick = () => openModal(it, imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle);
-
-          const im = document.createElement("img");
-          im.className = "gift-anim";
-          im.referrerPolicy = "no-referrer";
-          im.src = imgUrl;
-          im.onerror = function () { this.src = hdImg(CDN_GIFT + low + ".medium.jpg"); };
-
+          wrap.onclick = () => openModal(it, "", "", nftUrl, buyUrl, bgStyle);
           wrap.innerHTML = '<span class="b-left' + (it.s3636 ? ' gold' : '') + '">' + (it.s3636 ? '🔥 ' : '✨ ') + it.tag + '</span><span class="b-right">' + it.bg + '</span>';
-          wrap.appendChild(im);
-          runAnim(wrap, lottieUrl, im);
+          wrap.appendChild(makeTgFrame(nftUrl, false));
 
           const body = document.createElement("div");
           body.className = "card-body";
@@ -318,7 +313,8 @@ document.head.appendChild(s);
     document.getElementById("offerBtn").onclick = () => {
       const links = ITEMS.filter(x => picked.includes(x.id)).map(x => TG_NFT + x.slug).join("\n");
       window.open(TG_BASE + TG_USER + (links ? "?text=" + encodeURIComponent("Здравствуйте! Предлагаю оффер за:\n" + links) : ""), "_blank");
-    };    function copyTxt(t) { navigator.clipboard?.writeText(t); const e = document.getElementById("toast"); e.textContent = "Скопировано: " + t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
+    };
+    function copyTxt(t) { navigator.clipboard?.writeText(t); const e = document.getElementById("toast"); e.textContent = "Скопировано: " + t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
 
     const cv = document.getElementById("bg-canvas"), cx = cv.getContext("2d"), pts = new Array();
     function sz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
