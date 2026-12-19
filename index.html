@@ -216,3 +216,67 @@
           card.style.animationDelay = (idx * 0.04) + "s";
 
           const wrap = document.createElement("div");
+          wrap.className = "img-wrap";
+          wrap.style.background = bgStyle;
+          wrap.onclick = () => openModal(it, imgUrl, nftUrl, buyUrl, bgStyle);
+
+          const im = document.createElement("img");
+          im.className = "gift-anim";
+          im.style.animationDelay = (idx * 0.35) + "s";
+          im.referrerPolicy = "no-referrer";
+          im.src = imgUrl;
+          im.onerror = function () { this.src = hdImg(CDN_GIFT + low + ".medium.jpg"); };
+
+          wrap.innerHTML = '<span class="b-left' + (it.s3636 ? ' gold' : '') + '">' + (it.s3636 ? '🔥 ' : '✨ ') + it.tag + '</span><span class="b-right">' + it.bg + '</span>';
+          wrap.appendChild(im);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+          body.innerHTML = '<div class="title-row"><h2>' + it.n + '</h2><span>#' + it.num + '</span></div>' +
+            '<div class="traits">' +
+              '<div class="trait"><small>Модель</small><b>' + it.m + '</b><em>' + it.mP + '</em></div>' +
+              '<div class="trait"><small>Фон</small><b>' + it.bg + '</b><em>' + it.bgP + '</em></div>' +
+              '<div class="trait"><small>Узор</small><b>' + it.sym + '</b><em>' + it.symP + '</em></div>' +
+            '</div>' +
+            '<div class="btns">' +
+              '<a class="btn-open" href="' + nftUrl + '" target="_blank">Открыть ↗</a>' +
+              '<a class="btn-buy" href="' + buyUrl + '" target="_blank">Купить</a>' +
+              '<button class="btn-pick">' + (isSel ? '✓' : '+') + '</button>' +
+            '</div>';
+
+          body.querySelector(".btn-pick").onclick = () => {
+            const i = picked.indexOf(it.id);
+            i === -1 ? picked.push(it.id) : picked.splice(i, 1);
+            selTxt.textContent = "Выбрано: " + picked.length + " NFT";
+            draw();
+          };
+          card.append(wrap, body);
+          grid.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active"); curTab = t.dataset.f; draw();
+    });
+    viewBtn.onclick = () => { isCompact = !isCompact; grid.classList.toggle("compact", isCompact); viewBtn.textContent = isCompact ? "1 в ряд" : "2 в ряд"; };
+    search.oninput = draw;
+    document.getElementById("offerBtn").onclick = () => {
+      const links = ITEMS.filter(x => picked.includes(x.id)).map(x => TG_NFT + x.slug).join("\n");
+      window.open(TG_BASE + TG_USER + (links ? "?text=" + encodeURIComponent("Здравствуйте! Предлагаю оффер за:\n" + links) : ""), "_blank");
+    };
+    function copyTxt(t) { navigator.clipboard?.writeText(t); const e = document.getElementById("toast"); e.textContent = "Скопировано: " + t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2000); }
+
+    const cv = document.getElementById("bg-canvas"), cx = cv.getContext("2d"), pts = new Array();
+    function sz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+    window.addEventListener("resize", sz); sz();
+    for (let i = 0; i < 30; i++) pts.push({ x: Math.random()*cv.width, y: Math.random()*cv.height, r: Math.random()*1.5+0.5, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3, c: i%3===0?"#00e5ff":i%3===1?"#9d4edd":"#ffd166" });
+    (function anim() {
+      cx.clearRect(0, 0, cv.width, cv.height);
+      pts.forEach(p => { p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>cv.width)p.vx*=-1; if(p.y<0||p.y>cv.height)p.vy*=-1; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fillStyle=p.c; cx.globalAlpha=0.5; cx.fill(); });
+      requestAnimationFrame(anim);
+    })();
+    draw();
+  </script>
+</body>
+</html>
