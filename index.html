@@ -164,7 +164,7 @@
     const TG_USER = "tradeid777";
     const TG_BASE = H + "t." + "me/";
     const TG_NFT = TG_BASE + "nft/";
-    const CDN_GIFT = H + "nft." + "fragment." + "com/gift/";
+    const CDN_GIFT = H + "nft" + ".fragment" + ".com/gift/";
 
     const avImg = document.getElementById("userAvatar");
     avImg.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
@@ -183,14 +183,30 @@
 
     async function loadTonRate() {
       const el = document.getElementById("tonRate");
+      const saved = localStorage.getItem("ton_usd_cache");
+      if (saved) el.textContent = "$" + saved;
+
       try {
-        const res = await fetch(H + "api." + "coingecko." + "com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
+        const res = await fetch(H + "api" + ".binance" + ".com/api/v3/ticker/price?symbol=TONUSDT");
         const data = await res.json();
-        const price = data["the-open-network"] && data["the-open-network"].usd;
-        el.textContent = price ? ("$" + price.toFixed(2)) : "LIVE";
-      } catch (e) {
-        el.textContent = "LIVE";
-      }
+        if (data && data.price) {
+          const val = Number(data.price).toFixed(2);
+          el.textContent = "$" + val;
+          localStorage.setItem("ton_usd_cache", val);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(H + "api" + ".coingecko" + ".com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd");
+        const data2 = await res2.json();
+        const p = data2["the-open-network"] && data2["the-open-network"].usd;
+        if (p) {
+          const val2 = Number(p).toFixed(2);
+          el.textContent = "$" + val2;
+          localStorage.setItem("ton_usd_cache", val2);
+        }
+      } catch (e2) {}
     }
     loadTonRate();
 
@@ -200,9 +216,7 @@
       "Gunmetal": "radial-gradient(circle at 50% 45%, #4a5568 0%, #1a202c 100%)",
       "French Violet": "radial-gradient(circle at 50% 45%, #7b2cbf 0%, #240046 100%)",
       "Electric Indigo": "radial-gradient(circle at 50% 45%, #5a4fcf 0%, #1e1b4b 100%)",
-      "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)",
-      "Amber": "radial-gradient(circle at 50% 45%, #f4a261 0%, #3d2008 100%)",
-      "Burgundy": "radial-gradient(circle at 50% 45%, #9b2226 0%, #2b090b 100%)"
+      "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)"
     };
 
     const ITEMS = [
@@ -212,9 +226,9 @@
       { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
       { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
       { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", s3636: false, tag: "Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
-      { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", s3636: false, tag: "Double #", bg: "Amber", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
+      { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", s3636: false, tag: "Double #", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
       { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", s3636: false, tag: "Double #", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
-      { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", s3636: false, tag: "Rare", bg: "Burgundy", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
+      { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", s3636: false, tag: "Rare", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
     ];
 
     let curTab = "all";
@@ -226,17 +240,18 @@
     const viewBtn = document.getElementById("viewBtn");
     const selTxt = document.getElementById("selTxt");
 
+    function proxyImg(rawUrl) {
+      return H + "wsrv" + ".nl/?url=" + encodeURIComponent(rawUrl) + "&output=webp";
+    }
+
     function fixImg(img, low) {
       const st = Number(img.dataset.st || 0);
       if (st === 0) {
         img.dataset.st = "1";
-        img.src = CDN_GIFT + low + ".medium.jpg";
+        img.src = proxyImg(CDN_GIFT + low + ".medium.webp");
       } else if (st === 1) {
         img.dataset.st = "2";
-        img.src = CDN_GIFT + low + ".medium.webp";
-      } else if (st === 2) {
-        img.dataset.st = "3";
-        img.src = CDN_GIFT + low + ".small.jpg";
+        img.src = proxyImg(CDN_GIFT + low + ".small.jpg");
       } else {
         img.onerror = null;
       }
@@ -245,7 +260,6 @@
     function openModal(it, imgUrl, nftUrl, buyUrl, bgStyle) {
       document.getElementById("mImgBox").style.background = bgStyle;
       const mImg = document.getElementById("mImg");
-      mImg.referrerPolicy = "no-referrer";
       mImg.src = imgUrl;
       document.getElementById("mTitle").textContent = it.n + " #" + it.num;
       document.getElementById("mSub").textContent = "Модель: " + it.m + " • Фон: " + it.bg + " • Узор: " + it.sym;
@@ -253,7 +267,6 @@
       document.getElementById("mBuy").href = buyUrl;
       document.getElementById("modal").classList.add("open");
     }
-
     function draw() {
       const q = search.value.trim().toLowerCase();
       grid.innerHTML = "";
@@ -265,7 +278,7 @@
       }).forEach(function (it, idx) {
         const low = it.slug.toLowerCase();
         const nftUrl = TG_NFT + it.slug;
-        const imgUrl = CDN_GIFT + low + ".large.webp";
+        const imgUrl = proxyImg(CDN_GIFT + low + ".large.webp");
         const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent("Здравствуйте! Интересует приобретение " + it.n + " #" + it.num + " (" + nftUrl + ")");
         const isSel = picked.indexOf(it.id) !== -1;
         const bgStyle = BG_GRADIENTS[it.bg] || "radial-gradient(circle, #1e2438, #0f121d)";
@@ -289,7 +302,6 @@
 
         const im = document.createElement("img");
         im.className = "gift-anim";
-        im.referrerPolicy = "no-referrer";
         im.src = imgUrl;
         im.alt = it.n;
         im.loading = "lazy";
@@ -397,7 +409,7 @@
 
     const cv = document.getElementById("bg-canvas");
     const cx = cv.getContext("2d");
-    const pts = [];
+    const pts = new Array();
     function sz() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
     window.addEventListener("resize", sz);
     sz();
