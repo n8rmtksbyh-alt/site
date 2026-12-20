@@ -8,8 +8,8 @@
   <style>
     :root {
       --bg: #05070e;
-      --surface: rgba(16, 20, 36, 0.84);
-      --surface-2: rgba(23, 29, 50, 0.96);
+      --surface: rgba(16, 20, 36, 0.86);
+      --surface-2: rgba(23, 29, 50, 0.97);
       --border: rgba(255, 255, 255, 0.11);
       --border-strong: rgba(255, 255, 255, 0.22);
       --cyan: #00e5ff;
@@ -17,7 +17,7 @@
       --gold: #ffd166;
       --amber: #f59e0b;
       --green: #00ff88;
-      --ice: #dff6ff;
+      --ice: #e8f8ff;
       --text: #f5f7fc;
       --muted: #93a0be;
       --radius-xl: 30px;
@@ -133,7 +133,7 @@
     /* Controls */
     .controls {
       position: sticky; top: 8px; z-index: 30;
-      background: rgba(9, 12, 23, 0.86); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      background: rgba(9, 12, 23, 0.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border); border-radius: 22px; padding: 10px; margin-bottom: 16px;
       display: flex; flex-direction: column; gap: 9px;
     }
@@ -190,14 +190,15 @@
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
       z-index: 2; transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    /* Убираем квадратные артефакты у Lottie/SVG слоёв */
-    .lottie-layer {
+    /* Плавный слой без квадратных рамок от Fragment/Lottie */
+    .gift-media-layer {
       position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none;
-      border-radius: inherit; overflow: hidden;
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 72%, rgba(0,0,0,0.65) 88%, transparent 100%);
-      mask-image: radial-gradient(circle at 50% 50%, #000 72%, rgba(0,0,0,0.65) 88%, transparent 100%);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 76%, rgba(0,0,0,0.45) 91%, transparent 100%);
+      mask-image: radial-gradient(circle at 50% 50%, #000 76%, rgba(0,0,0,0.45) 91%, transparent 100%);
     }
-    .lottie-layer svg { width: 100% !important; height: 100% !important; display: block; background: transparent !important; }
+    .gift-media-layer > * { width: 100% !important; height: 100% !important; }
+    .gift-media-layer svg, .gift-media-layer canvas { background: transparent !important; display: block; }
 
     .b-left, .b-right {
       position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
@@ -234,41 +235,39 @@
     .btn-pick { padding: 10px 13px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: #fff; font-weight: 900; }
     .card.selected .btn-pick { background: var(--cyan); color: #05060b; border-color: var(--cyan); }
 
-    /* 3D Modal */
+    /* 3D Modal (исправлена геометрия и обрезка на 2-м фото) */
     .modal {
-      position: fixed; inset: 0; background: rgba(3, 5, 10, 0.9); backdrop-filter: blur(18px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+      position: fixed; inset: 0; background: rgba(3, 5, 10, 0.92); backdrop-filter: blur(18px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90; overflow-y: auto;
     }
     .modal.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 430px; background: var(--surface-2);
+      width: 100%; max-width: 420px; background: var(--surface-2);
       border: 1px solid var(--border-strong); border-radius: 28px; padding: 14px; text-align: center; position: relative;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.82);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85); overflow: hidden;
     }
     .modal-close {
-      position: absolute; top: 22px; right: 22px; z-index: 12;
-      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(5, 6, 11, 0.78); color: #fff; font-size: 16px; cursor: pointer;
+      position: absolute; top: 22px; right: 22px; z-index: 15;
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(5, 6, 11, 0.82); color: #fff; font-size: 16px; cursor: pointer;
     }
     .viewer-3d-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 10px;
-      position: relative; perspective: 950px; touch-action: none; cursor: grab;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative; perspective: 1000px; touch-action: none; cursor: grab;
+      border: 1px solid rgba(255, 255, 255, 0.16); background: #101422;
+      isolation: isolate;
     }
     .viewer-3d-stage:active { cursor: grabbing; }
     .viewer-3d-card {
-      position: relative; width: 100%; height: 100%;
-      transform-style: preserve-3d; transition: transform 0.14s ease-out;
-      will-change: transform;
+      position: relative; width: 100%; height: 100%; border-radius: inherit; overflow: hidden;
+      transform-style: preserve-3d; transition: transform 0.12s ease-out; will-change: transform;
     }
     .viewer-3d-glare {
-      position: absolute; inset: 0; z-index: 5; pointer-events: none;
-      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.28), transparent 60%);
-      mix-blend-mode: screen; opacity: 0.75;
+      position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit;
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.28), transparent 62%);
+      mix-blend-mode: screen; opacity: 0.7;
     }
-    .viewer-3d-hint {
-      font-size: 11px; color: var(--ice); opacity: 0.8; margin-bottom: 8px;
-    }
+    .viewer-3d-hint { font-size: 11px; color: var(--ice); opacity: 0.85; margin-bottom: 8px; }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
 
     /* Bottom Offer Bar */
@@ -374,7 +373,7 @@
           <div id="viewer3dGlare" class="viewer-3d-glare"></div>
         </div>
       </div>
-      <div class="viewer-3d-hint">✨ Тяни пальцем или мышью для 3D-осмотра • Двойной тап — сброс</div>
+      <div class="viewer-3d-hint">✨ Тяни для 3D-осмотра (как TG Sticker/Gift) • Двойной тап — сброс</div>
       <h3 id="mTitle" style="font-size:20px;font-weight:900;margin-bottom:4px;"></h3>
       <p id="mSub" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></p>
       <div id="mTraits" class="modal-traits"></div>
@@ -405,7 +404,7 @@
       const TG_BASE = `${H}t.me/`;
       const TG_NFT = `${TG_BASE}nft/`;
       const CDN_GIFT = `${H}nft.fragment.com/gift/`;
-      const STORAGE_KEY = "tradeid777_picked_nft_v2";
+      const STORAGE_KEY = "tradeid777_picked_nft_v3";
 
       const BG_GRADIENTS = {
         "Black": "radial-gradient(circle at 50% 45%, #2b3040 0%, #11131a 100%)",
@@ -416,17 +415,17 @@
         "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)"
       };
 
-      // Увеличенные ориентировочные оценки в TON
+      // Прошлые ориентировочные оценки в TON
       const ITEMS = [
-        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", ton: 140, s3636: true, tag: "SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%" },
-        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", ton: 155, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
-        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", ton: 165, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
-        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", ton: 190, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
-        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", ton: 240, s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
-        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", ton: 130, s3636: false, tag: "Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
-        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", ton: 115, s3636: false, tag: "Double #", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
-        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", ton: 120, s3636: false, tag: "Double #", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
-        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", ton: 110, s3636: false, tag: "Rare", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", ton: 45, s3636: true, tag: "SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", ton: 45, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", ton: 45, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", ton: 45, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", ton: 22, s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", ton: 22, s3636: false, tag: "Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", ton: 22, s3636: false, tag: "Double #", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", ton: 22, s3636: false, tag: "Double #", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", ton: 22, s3636: false, tag: "Rare", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
       ];
 
       let curTab = "all", sortMode = "default", isCompact = false, lottieReady = false, modalAnim = null, tonUsd = null;
@@ -479,12 +478,18 @@
         return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
       }
 
+      // Обходы Fragment / CORS для получения Lottie JSON
       async function getAnim(url) {
         if (animCache.has(url)) return animCache.get(url);
-        const mirrors = [url, `${H}corsproxy.io/?${encodeURIComponent(url)}`, `${H}api.allorigins.win/raw?url=${encodeURIComponent(url)}`];
-        for (const u of mirrors) {
+        const proxies = [
+          url,
+          `${H}corsproxy.io/?${encodeURIComponent(url)}`,
+          `${H}api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+          `${H}api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+        ];
+        for (const u of proxies) {
           try {
-            const res = await fetchWithTimeout(u);
+            const res = await fetchWithTimeout(u, 4200);
             if (!res.ok) continue;
             const data = await res.json();
             if (data && Array.isArray(data.layers)) { animCache.set(url, data); return data; }
@@ -501,13 +506,17 @@
         const data = await getAnim(url);
         if (!data || !container.isConnected) return;
         const layer = document.createElement("div");
-        layer.className = "lottie-layer";
+        layer.className = "gift-media-layer";
         container.appendChild(layer);
         const inst = window.lottie.loadAnimation({
-          container: layer, renderer: "svg", loop: true, autoplay: true,
+          container: layer,
+          renderer: isModal ? "canvas" : "svg",
+          loop: true,
+          autoplay: true,
+          rendererSettings: isModal ? { clearCanvas: true } : { preserveAspectRatio: "xMidYMid slice" },
           animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
         });
-        inst.addEventListener("DOMLoaded", () => { if (fallbackImg) fallbackImg.style.opacity = "0.18"; });
+        inst.addEventListener("DOMLoaded", () => { if (fallbackImg) fallbackImg.style.opacity = isModal ? "0.25" : "0.12"; });
         if (isModal) { destroyAnim(modalAnim); modalAnim = inst; }
         else { destroyAnim(activeCardAnims.get(key)); activeCardAnims.set(key, inst); }
       }
@@ -523,21 +532,21 @@
         if (!selectedItems.length) { estUsdEl.textContent = "$—"; return; }
         const totalTon = selectedItems.reduce((sum, x) => sum + x.ton, 0);
         estUsdEl.textContent = typeof tonUsd === "number"
-          ? `~$${Math.round(totalTon * tonUsd).toLocaleString("en-US")}`
+          ? `~$${Math.round(totalTon * tonUsd)}`
           : `${totalTon} TON`;
       }
 
-      // 3D интерактивный осмотр в модалке
+      // 3D интерактивный осмотр в модалке (с плавным возвратом)
       const stage3d = document.getElementById("viewer3dStage");
       const card3d = document.getElementById("viewer3dCard");
       const glare3d = document.getElementById("viewer3dGlare");
       let rotX = 0, rotY = 0, dragging = false, lastX = 0, lastY = 0;
 
       function apply3d() {
-        card3d.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.02)`;
+        card3d.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) scale(1.04)`;
         const gx = 50 + rotY * 1.4;
         const gy = 35 - rotX * 1.4;
-        glare3d.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.32), transparent 62%)`;
+        glare3d.style.background = `radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.34), transparent 62%)`;
       }
 
       stage3d.addEventListener("pointerdown", (e) => {
@@ -548,8 +557,8 @@
         if (!dragging) return;
         const dx = e.clientX - lastX; const dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
-        rotY = Math.max(-34, Math.min(34, rotY + dx * 0.45));
-        rotX = Math.max(-30, Math.min(30, rotX - dy * 0.45));
+        rotY = Math.max(-36, Math.min(36, rotY + dx * 0.45));
+        rotX = Math.max(-32, Math.min(32, rotX - dy * 0.45));
         apply3d();
       });
       const stop3d = () => { dragging = false; };
@@ -706,9 +715,7 @@
         const chosen = ITEMS.filter((x) => picked.has(x.id));
         const totalTon = chosen.reduce((s, x) => s + x.ton, 0);
         const lines = chosen.map((x) => `${x.n} #${x.num} (${x.ton} TON) — ${TG_NFT}${x.slug}`).join("\n");
-        const text = chosen.length
-          ? `Здравствуйте! Предлагаю оффер (~${totalTon} TON) за:\n${lines}`
-          : "";
+        const text = chosen.length ? `Здравствуйте! Предлагаю оффер (~${totalTon} TON) за:\n${lines}` : "";
         window.open(`${TG_BASE}${TG_USER}${text ? `?text=${encodeURIComponent(text)}` : ""}`, "_blank", "noopener,noreferrer");
       });
 
@@ -736,7 +743,7 @@
       lottieScript.onload = () => { lottieReady = true; draw(); };
       document.head.appendChild(lottieScript);
 
-      // Частицы фона + мягкий снег
+      // Частицы фона + густой новогодний снег
       const bgCv = document.getElementById("bg-canvas"), bgCx = bgCv.getContext("2d");
       const snCv = document.getElementById("snow-canvas"), snCx = snCv.getContext("2d");
       const pts = [], flakes = [];
@@ -752,25 +759,29 @@
       }
       window.addEventListener("resize", resizeAll); resizeAll();
 
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 26; i++) {
         pts.push({
           x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-          r: Math.random() * 1.5 + 0.5, vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+          r: Math.random() * 1.4 + 0.5, vx: (Math.random() - 0.5) * 0.24, vy: (Math.random() - 0.5) * 0.24,
           c: i % 3 === 0 ? "#00e5ff" : i % 3 === 1 ? "#9d4edd" : "#ffd166"
         });
       }
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 120; i++) {
+        const layer = i % 3;
         flakes.push({
-          x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-          r: Math.random() * 2.2 + 0.8, vy: Math.random() * 0.85 + 0.35,
-          drift: Math.random() * Math.PI * 2, speed: Math.random() * 0.02 + 0.008,
-          a: Math.random() * 0.55 + 0.2
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: layer === 0 ? Math.random() * 1.2 + 0.6 : layer === 1 ? Math.random() * 2.2 + 1.1 : Math.random() * 3.4 + 1.8,
+          vy: layer === 0 ? Math.random() * 0.5 + 0.25 : layer === 1 ? Math.random() * 1.0 + 0.55 : Math.random() * 1.6 + 0.9,
+          drift: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.025 + 0.01,
+          a: layer === 0 ? Math.random() * 0.35 + 0.15 : layer === 1 ? Math.random() * 0.5 + 0.25 : Math.random() * 0.65 + 0.3
         });
       }
 
       function stepFrames() {
         const w = window.innerWidth, h = window.innerHeight;
-        bgCx.clearRect(0, 0, w, h); bgCx.globalAlpha = 0.45;
+        bgCx.clearRect(0, 0, w, h); bgCx.globalAlpha = 0.42;
         for (const p of pts) {
           p.x += p.vx; p.y += p.vy;
           if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1;
@@ -779,10 +790,12 @@
 
         snCx.clearRect(0, 0, w, h);
         for (const f of flakes) {
-          f.y += f.vy; f.drift += f.speed; f.x += Math.sin(f.drift) * 0.45;
-          if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+          f.y += f.vy; f.drift += f.speed; f.x += Math.sin(f.drift) * 0.7;
+          if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+          if (f.x > w + 10) f.x = -10;
+          if (f.x < -10) f.x = w + 10;
           snCx.beginPath(); snCx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snCx.fillStyle = `rgba(223, 246, 255, ${f.a})`; snCx.fill();
+          snCx.fillStyle = `rgba(232, 248, 255, ${f.a})`; snCx.fill();
         }
         rafId = requestAnimationFrame(stepFrames);
       }
