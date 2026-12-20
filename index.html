@@ -52,6 +52,10 @@
       padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .verified-badge {
+      width: 15px; height: 15px; border-radius: 50%; background: var(--tg-blue); color: #000;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
+    }
     .flex-btn {
       font-size: 12px; font-weight: 700; color: #fff;
       background: #0c0e16; border: 1px solid var(--border-strong);
@@ -161,22 +165,16 @@
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
       position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
-      perspective: 700px; touch-action: none;
     }
-    .modal-glow {
-      position: absolute; width: 72%; height: 72%; border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,.24), transparent 70%);
-      filter: blur(18px); pointer-events: none; animation: pulseGlow 3.2s ease-in-out infinite;
-    }
-    @keyframes pulseGlow { 0%,100% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.12); opacity: .95; } }
+    .modal-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .modal-stage .gift-svg {
-      width: 74%; height: 74%;
+      width: 72%; height: 72%;
       animation: floatGift 3.4s ease-in-out infinite;
       will-change: transform;
     }
     @keyframes floatGift {
-      0%, 100% { transform: translateY(0) scale(1) rotate(-1.5deg); }
-      50% { transform: translateY(-10px) scale(1.06) rotate(2deg); }
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.05); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
 
@@ -207,7 +205,7 @@
     <header class="header-card">
       <div class="top-bar">
         <button class="pill-live" type="button" data-copy="crystalmoon.ton">
-          <span class="dot"></span> TON BLOCKCHAIN VERIFIED
+          <span class="dot"></span> TON BLOCKCHAIN VERIFIED <span class="verified-badge">✓</span>
         </button>
         <button class="flex-btn" type="button" id="shareBtn">Поделиться</button>
       </div>
@@ -308,7 +306,7 @@
         { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", art: "bowtie" }
       ];
 
-      let gramUsd = 0.76, showUsd = true;
+      let gramUsd = 0.76, showUsd = true, particlesRaf = null;
       const picked = new Set();
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
@@ -326,6 +324,37 @@
 
       const fmtPrice = (gram) => showUsd ? `$${Math.round(gram * gramUsd)}` : `${gram} GRAM`;
 
+      function stopParticles() {
+        if (particlesRaf) { cancelAnimationFrame(particlesRaf); particlesRaf = null; }
+      }
+
+      function startParticles(canvas) {
+        stopParticles();
+        const ctx = canvas.getContext("2d");
+        const w = (canvas.width = 360);
+        const h = (canvas.height = 360);
+        const dots = Array.from({ length: 26 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2.2,
+          vy: 0.35 + Math.random() * 0.7,
+          a: 0.25 + Math.random() * 0.5
+        }));
+        const tick = () => {
+          ctx.clearRect(0, 0, w, h);
+          for (const d of dots) {
+            d.y -= d.vy;
+            if (d.y < -8) { d.y = h + 8; d.x = Math.random() * w; }
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${d.a})`;
+            ctx.fill();
+          }
+          particlesRaf = requestAnimationFrame(tick);
+        };
+        particlesRaf = requestAnimationFrame(tick);
+      }
+
       function updateBar() {
         const sel = ITEMS.filter((x) => picked.has(x.id));
         document.getElementById("selTxt").textContent = `Выбрано: ${sel.length} NFT`;
@@ -339,30 +368,12 @@
           : "$—";
       }
 
-      function attachTilt(stage) {
-        const svg = stage.querySelector(".gift-svg");
-        if (!svg) return;
-        const move = (e) => {
-          const r = stage.getBoundingClientRect();
-          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-          svg.style.animation = "none";
-          svg.style.transform = `translate3d(${dx * 10}px, ${dy * 10}px, 0) rotateX(${-dy * 16}deg) rotateY(${dx * 16}deg) scale(1.06)`;
-        };
-        const reset = () => { svg.style.transform = ""; svg.style.animation = ""; };
-        stage.onpointerdown = move;
-        stage.onpointermove = (e) => { if (e.buttons || e.pointerType === "touch") move(e); };
-        stage.onpointerup = reset;
-        stage.onpointercancel = reset;
-        stage.onpointerleave = reset;
-      }
-
       function openModal(item) {
         document.body.classList.add("modal-open");
         const stage = document.getElementById("mStage");
         stage.style.background = BG_GRADIENTS[item.bg];
-        stage.innerHTML = `<div class="bg-pattern"></div><div class="modal-glow"></div>${SVG_ART[item.art]}`;
-        attachTilt(stage);
+        stage.innerHTML = `<div class="bg-pattern"></div><canvas class="modal-canvas"></canvas>${SVG_ART[item.art]}`;
+        startParticles(stage.querySelector(".modal-canvas"));
 
         const nftUrl = `https://t.me/nft/${item.slug}`;
         const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${item.n} #${item.num} (${item.gram} GRAM) — ${nftUrl}`)}`;
@@ -378,6 +389,7 @@
       }
 
       function closeModal() {
+        stopParticles();
         modal.classList.remove("open");
         document.body.classList.remove("modal-open");
       }
