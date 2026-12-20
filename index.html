@@ -13,8 +13,8 @@
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.17);
       --cyan: #00e5ff;
+      --tg-blue: #2aabee;
       --gold: #ffd166;
-      --amber: #f59e0b;
       --green: #00ff88;
       --text: #f6f8fc;
       --muted: #8893ae;
@@ -39,7 +39,7 @@
     .void-glow {
       position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background:
-        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.05), transparent 44%),
+        radial-gradient(circle at 50% 0%, rgba(42, 171, 238, 0.06), transparent 44%),
         radial-gradient(circle at 50% 100%, rgba(255, 209, 102, 0.04), transparent 48%);
     }
 
@@ -57,19 +57,18 @@
       box-shadow: 0 28px 90px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
-    .header-card::before {
-      content: "";
-      position: absolute; inset: 0 auto auto 0; width: 100%; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    }
 
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .pill-live {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--cyan);
-      background: rgba(0, 229, 255, 0.07); border: 1px solid rgba(0, 229, 255, 0.24);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #e8f6ff;
+      background: rgba(42, 171, 238, 0.09); border: 1px solid rgba(42, 171, 238, 0.32);
       padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+    .verified-badge {
+      width: 15px; height: 15px; border-radius: 50%; background: var(--tg-blue); color: #000;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex-shrink: 0;
+    }
     @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.75); opacity: 0.45; } }
 
     .flex-btn {
@@ -78,7 +77,6 @@
       padding: 6px 13px; border-radius: 999px; cursor: pointer;
     }
 
-    /* Чистая аватарка без разноцветной обводки и ореола */
     .avatar-box { position: relative; width: 116px; height: 116px; margin: 0 auto 12px; }
     .avatar {
       width: 100%; height: 100%; border-radius: 50%; padding: 2px;
@@ -88,9 +86,9 @@
     }
     .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 45%; background: #050609; display: block; }
 
-    h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 3px; }
+    h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 4px; }
     .tg-link {
-      display: inline-flex; align-items: center; gap: 6px; color: var(--cyan); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; color: var(--tg-blue); text-decoration: none;
       font-size: 14px; font-weight: 700; margin-bottom: 13px;
     }
 
@@ -124,47 +122,8 @@
     .btn-tg-main { background: linear-gradient(135deg, #006699, #0099dd); color: #fff; }
     .btn-set-offer { background: linear-gradient(135deg, #d97706, var(--gold)); color: #090703; }
 
-    /* Controls */
-    .controls {
-      position: sticky; top: 8px; z-index: 30;
-      background: rgba(1, 2, 4, 0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-strong); border-radius: 22px; padding: 10px; margin-bottom: 16px;
-      display: flex; flex-direction: column; gap: 9px;
-    }
-    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .search {
-      flex: 1; min-width: 210px; padding: 11px 15px; border-radius: var(--radius-md);
-      border: 1px solid var(--border); background: #05060a; color: #fff; font-size: 14px; outline: none;
-    }
-    .search:focus { border-color: var(--cyan); }
-    .select-sort, .view-btn {
-      padding: 0 13px; height: 42px; border-radius: var(--radius-md); border: 1px solid var(--border);
-      background: #0a0c13; color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
-    }
-    .select-sort option { background: #050609; color: #fff; }
-
-    .tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      white-space: nowrap; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
-      background: #07080e; color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
-    }
-    .tab.active { background: rgba(0, 229, 255, 0.14); border-color: var(--cyan); color: #fff; }
-    .tab.gold.active { background: rgba(255, 209, 102, 0.16); border-color: var(--gold); color: var(--gold); }
-    .pick-set-btn {
-      white-space: nowrap; padding: 7px 12px; border-radius: 999px;
-      border: 1px solid rgba(255, 209, 102, 0.38); background: rgba(255, 209, 102, 0.09);
-      color: var(--gold); font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-
     /* Grid & Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 15px; }
-    .grid.compact { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .empty {
-      grid-column: 1 / -1; text-align: center; padding: 40px 18px;
-      background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--muted);
-    }
 
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
@@ -180,9 +139,8 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
-    /* Без CSS-фильтров и масок, дающих квадратный контур */
     .gift-static {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 10%;
       z-index: 2; transition: opacity 0.25s ease;
     }
     .gift-lottie {
@@ -201,10 +159,8 @@
     .b-right { right: 10px; background: rgba(0, 0, 0, 0.82); color: var(--cyan); border: 1px solid rgba(255, 255, 255, 0.14); }
 
     .card-body { padding: 13px 13px 14px; display: flex; flex-direction: column; flex: 1; }
-    .grid.compact .card-body { padding: 10px; }
     .title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; gap: 6px; }
     .title-row h2 { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .grid.compact .title-row h2 { font-size: 14px; }
     .price-pill {
       font-size: 12px; font-weight: 900; color: var(--gold);
       background: rgba(255, 209, 102, 0.09); border: 1px solid rgba(255, 209, 102, 0.28);
@@ -212,15 +168,12 @@
     }
 
     .traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
-    .grid.compact .traits { display: none; }
     .trait { background: #0a0c13; border: 1px solid var(--border); border-radius: 11px; padding: 6px 7px; }
     .trait small { display: block; font-size: 9.5px; color: var(--muted); }
     .trait b { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 1px 0; }
     .trait em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--cyan); }
 
     .btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: auto; }
-    .grid.compact .btns { grid-template-columns: 1fr auto; }
-    .grid.compact .btn-open { display: none; }
     .btn-open, .btn-buy, .btn-pick {
       padding: 10px 8px; border-radius: 12px; font-size: 12px; font-weight: 700;
       text-align: center; text-decoration: none; cursor: pointer;
@@ -291,7 +244,7 @@
     <header class="header-card">
       <div class="top-bar">
         <button class="pill-live" type="button" data-copy="crystalmoon.ton">
-          <span class="dot"></span> TON BLOCKCHAIN VERIFIED • ❄️ 2026
+          <span class="dot"></span> TON BLOCKCHAIN VERIFIED <span class="verified-badge" aria-hidden="true">✓</span>
         </button>
         <button class="flex-btn" type="button" id="shareBtn">🔗 Поделиться</button>
       </div>
@@ -301,7 +254,7 @@
       </div>
 
       <h1>tradeid777 / gleb</h1>
-      <a id="tgProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777 • Official Showcase</a>
+      <a id="tgProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777</a>
 
       <div class="domains">
         <button class="domain-btn copy-wallet" type="button" data-copy="crystalmoon.ton">💎 crystalmoon.ton</button>
@@ -321,28 +274,6 @@
         <a id="tgSetBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-set-offer">🔥 Оффер на сет #3636</a>
       </div>
     </header>
-
-    <section class="controls" aria-label="Фильтры и поиск">
-      <div class="search-row">
-        <input id="search" class="search" type="search" autocomplete="off" placeholder="Поиск по названию, номеру, модели, узору или фону..." />
-        <select id="sortSelect" class="select-sort" aria-label="Сортировка">
-          <option value="default">Порядок: витрина</option>
-          <option value="price-desc">Цена: дороже сначала</option>
-          <option value="set">Сначала сет #3636</option>
-          <option value="num-asc">Номер: по возрастанию</option>
-        </select>
-        <button id="viewBtn" class="view-btn" type="button">2 в ряд</button>
-      </div>
-
-      <div class="tabs-row">
-        <div class="tabs" role="tablist">
-          <button class="tab active" type="button" data-f="all">Все (9)</button>
-          <button class="tab gold" type="button" data-f="3636">🔥 Сет #3636 (4)</button>
-          <button class="tab" type="button" data-f="rare">💎 Остальные (5)</button>
-        </div>
-        <button id="pickSetBtn" class="pick-set-btn" type="button">+ Выбрать весь сет #3636</button>
-      </div>
-    </section>
 
     <main id="grid" class="grid"></main>
   </div>
@@ -381,7 +312,7 @@
       const TG_BASE = `${H}t.me/`;
       const TG_NFT = `${TG_BASE}nft/`;
       const CDN_GIFT = `${H}nft.fragment.com/gift/`;
-      const STORAGE_KEY = "tradeid777_picked_nft_v6";
+      const STORAGE_KEY = "tradeid777_picked_nft_v7";
 
       const BG_GRADIENTS = {
         "Black": "radial-gradient(circle at 50% 45%, #1d212e 0%, #030406 100%)",
@@ -404,15 +335,12 @@
         { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", ton: 46, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
       ];
 
-      let curTab = "all", sortMode = "default", isCompact = false, lottieReady = false, modalAnim = null, tonUsd = null;
+      let lottieReady = false, modalAnim = null, tonUsd = null;
       const picked = new Set(loadPicked());
       const animCache = new Map();
       const activeCardAnims = new Map();
 
       const grid = document.getElementById("grid");
-      const search = document.getElementById("search");
-      const sortSelect = document.getElementById("sortSelect");
-      const viewBtn = document.getElementById("viewBtn");
       const selTxt = document.getElementById("selTxt");
       const selPreview = document.getElementById("selPreview");
       const estUsdEl = document.getElementById("estUsd");
@@ -446,39 +374,51 @@
         } catch { toast("Не удалось скопировать"); }
       }
 
-      const hdImg = (url) => `${H}wsrv.nl/?url=${encodeURIComponent(url)}`;
-
-      function fetchWithTimeout(url, ms = 4200) {
+      function fetchWithTimeout(url, ms = 4500) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), ms);
         return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
       }
 
-      async function getAnim(url) {
-        if (animCache.has(url)) return animCache.get(url);
-        const proxies = [
-          url,
-          `${H}corsproxy.io/?${encodeURIComponent(url)}`,
-          `${H}api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-          `${H}api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+      async function gunzipToJson(buf) {
+        if (typeof DecompressionStream === "function") {
+          const ds = new DecompressionStream("gzip");
+          const stream = new Response(buf).body.pipeThrough(ds);
+          const text = await new Response(stream).text();
+          return JSON.parse(text);
+        }
+        return null;
+      }
+
+      async function getAnim(slugLower) {
+        if (animCache.has(slugLower)) return animCache.get(slugLower);
+        const candidates = [
+          `${CDN_GIFT}${slugLower}.tgs`,
+          `${CDN_GIFT}${slugLower}.lottie.json`
         ];
-        for (const u of proxies) {
+        for (const url of candidates) {
           try {
-            const res = await fetchWithTimeout(u, 3800);
+            const res = await fetchWithTimeout(url, 4500);
             if (!res.ok) continue;
-            const data = await res.json();
-            if (data && Array.isArray(data.layers)) { animCache.set(url, data); return data; }
+            if (url.endsWith(".tgs")) {
+              const buf = await res.arrayBuffer();
+              const data = await gunzipToJson(buf);
+              if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
+            } else {
+              const data = await res.json();
+              if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
+            }
           } catch {}
         }
-        animCache.set(url, null);
+        animCache.set(slugLower, null);
         return null;
       }
 
       function destroyAnim(inst) { if (inst && typeof inst.destroy === "function") { try { inst.destroy(); } catch {} } }
 
-      async function mountLottie(container, url, fallbackImg, key, isModal = false) {
+      async function mountLottie(container, slugLower, fallbackImg, key, isModal = false) {
         if (!lottieReady || !window.lottie) return;
-        const data = await getAnim(url);
+        const data = await getAnim(slugLower);
         if (!data || !container.isConnected) return;
 
         const layer = document.createElement("div");
@@ -490,7 +430,7 @@
           renderer: "svg",
           loop: true,
           autoplay: true,
-          rendererSettings: { preserveAspectRatio: "xMidYMid slice" },
+          rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
           animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
         });
 
@@ -528,9 +468,9 @@
         const img = document.createElement("img");
         img.className = "gift-static";
         img.referrerPolicy = "no-referrer"; img.src = meta.imgUrl; img.alt = `${item.n} #${item.num}`;
-        img.onerror = () => { img.src = hdImg(`${CDN_GIFT}${item.slug.toLowerCase()}.medium.jpg`); };
+        img.onerror = () => { img.src = `${CDN_GIFT}${item.slug.toLowerCase()}.jpg`; };
         box.appendChild(img);
-        mountLottie(box, meta.lottieUrl, img, item.id, true);
+        mountLottie(box, item.slug.toLowerCase(), img, item.id, true);
 
         const usdPart = typeof tonUsd === "number" ? ` (~$${Math.round(item.ton * tonUsd)})` : "";
         document.getElementById("mTitle").textContent = `${item.n} #${item.num}`;
@@ -546,37 +486,16 @@
 
       function closeModal() { modal.classList.remove("open"); destroyAnim(modalAnim); modalAnim = null; }
 
-      function getFilteredItems() {
-        const q = search.value.trim().toLowerCase();
-        const filtered = ITEMS.filter((g) => {
-          const tabOk = curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636);
-          if (!tabOk) return false;
-          if (!q) return true;
-          return [g.n, g.num, g.bg, g.m, g.sym, g.tag].some((v) => v.toLowerCase().includes(q));
-        });
-        if (sortMode === "price-desc") filtered.sort((a, b) => b.ton - a.ton);
-        else if (sortMode === "set") filtered.sort((a, b) => Number(b.s3636) - Number(a.s3636) || a.id - b.id);
-        else if (sortMode === "num-asc") filtered.sort((a, b) => Number(a.num) - Number(b.num));
-        return filtered;
-      }
-
       function draw() {
         activeCardAnims.forEach((inst) => destroyAnim(inst));
         activeCardAnims.clear();
-
-        const list = getFilteredItems();
         grid.innerHTML = "";
-        if (!list.length) {
-          grid.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить запрос или фильтр.</div>';
-          return;
-        }
 
         const frag = document.createDocumentFragment();
-        list.forEach((it) => {
+        ITEMS.forEach((it) => {
           const low = it.slug.toLowerCase();
           const nftUrl = `${TG_NFT}${it.slug}`;
-          const imgUrl = hdImg(`${CDN_GIFT}${low}.large.webp`);
-          const lottieUrl = `${CDN_GIFT}${low}.lottie.json`;
+          const imgUrl = `${CDN_GIFT}${low}.webp`;
           const buyUrl = `${TG_BASE}${TG_USER}?text=${encodeURIComponent(`Здравствуйте! Интересует ${it.n} #${it.num} (${it.ton} TON) — ${nftUrl}`)}`;
           const isSel = picked.has(it.id);
           const bgStyle = BG_GRADIENTS[it.bg] || "#050609";
@@ -594,10 +513,10 @@
           const im = document.createElement("img");
           im.className = "gift-static"; im.referrerPolicy = "no-referrer"; im.loading = "eager";
           im.alt = `${it.n} #${it.num}`; im.src = imgUrl;
-          im.onerror = () => { im.src = hdImg(`${CDN_GIFT}${low}.medium.jpg`); };
+          im.onerror = () => { im.src = `${CDN_GIFT}${low}.jpg`; };
           wrap.appendChild(im);
-          wrap.addEventListener("click", () => openModal(it, { imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle }));
-          mountLottie(wrap, lottieUrl, im, it.id, false);
+          wrap.addEventListener("click", () => openModal(it, { imgUrl, nftUrl, buyUrl, bgStyle }));
+          mountLottie(wrap, low, im, it.id, false);
 
           const body = document.createElement("div");
           body.className = "card-body";
@@ -642,26 +561,6 @@
 
       document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyTxt(btn.dataset.copy)));
       document.getElementById("shareBtn").addEventListener("click", () => copyTxt(window.location.href));
-
-      document.querySelectorAll(".tab").forEach((t) => {
-        t.addEventListener("click", () => {
-          document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
-          t.classList.add("active"); curTab = t.dataset.f; draw();
-        });
-      });
-
-      document.getElementById("pickSetBtn").addEventListener("click", () => {
-        ITEMS.filter((x) => x.s3636).forEach((x) => picked.add(x.id));
-        savePicked(); updateSelectionBar(); draw();
-        toast("Весь сет #3636 добавлен в оффер");
-      });
-
-      sortSelect.addEventListener("change", () => { sortMode = sortSelect.value; draw(); });
-      viewBtn.addEventListener("click", () => {
-        isCompact = !isCompact; grid.classList.toggle("compact", isCompact);
-        viewBtn.textContent = isCompact ? "1 в ряд" : "2 в ряд";
-      });
-      search.addEventListener("input", draw);
       clearBtn.addEventListener("click", () => { picked.clear(); savePicked(); updateSelectionBar(); draw(); });
 
       document.getElementById("offerBtn").addEventListener("click", () => {
