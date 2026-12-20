@@ -29,10 +29,11 @@
       color: var(--text);
       min-height: 100dvh;
       overflow-x: hidden;
+      overscroll-behavior: none;
       -webkit-font-smoothing: antialiased;
     }
     body { padding: 14px 12px calc(122px + env(safe-area-inset-bottom)); }
-    body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none; }
+    body.modal-open { overflow: hidden; height: 100dvh; }
 
     .wrap { max-width: 1060px; margin: 0 auto; }
 
@@ -98,10 +99,21 @@
       position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .gift-svg { width: 66%; height: 66%; filter: drop-shadow(0 18px 26px rgba(0,0,0,.55)); }
+    .bg-pattern {
+      position: absolute; inset: 0; opacity: 0.14; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,.55) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .gift-svg {
+      position: relative; z-index: 2; width: 70%; height: 70%;
+      filter: drop-shadow(0 22px 30px rgba(0,0,0,.65));
+      transition: transform .25s ease;
+    }
+    .img-wrap:hover .gift-svg { transform: scale(1.04) translateY(-3px); }
+
     .b-left, .b-right {
       position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 800; backdrop-filter: blur(10px);
+      font-size: 10.5px; font-weight: 800; z-index: 4; backdrop-filter: blur(10px);
     }
     .b-left { left: 10px; background: rgba(0,0,0,.72); color: #f1f5f9; border: 1px solid rgba(255,255,255,.14); }
     .b-right { right: 10px; border: 1px solid rgba(255,255,255,.16); }
@@ -134,24 +146,36 @@
     .modal {
       position: fixed; inset: 0; background: rgba(0,0,0,.95); backdrop-filter: blur(18px);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90;
-      overflow-y: auto; overscroll-behavior: contain;
+      overscroll-behavior: contain;
     }
     .modal.open { display: flex; }
     .modal-box {
       width: 100%; max-width: 410px; background: var(--surface-2);
       border: 1px solid var(--border-strong); border-radius: 28px; padding: 14px; text-align: center; position: relative;
+      max-height: 92dvh; overflow-y: auto;
     }
     .modal-close {
-      position: absolute; top: 22px; right: 22px; z-index: 5; width: 36px; height: 36px;
+      position: absolute; top: 22px; right: 22px; z-index: 6; width: 36px; height: 36px;
       border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.85); color: #fff; cursor: pointer;
     }
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+      position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+      perspective: 700px; touch-action: none;
     }
-    .modal-stage.animating .gift-svg { animation: floatGift 3.2s ease-in-out infinite; }
+    .modal-glow {
+      position: absolute; width: 72%; height: 72%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.24), transparent 70%);
+      filter: blur(18px); pointer-events: none; animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow { 0%,100% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.12); opacity: .95; } }
+    .modal-stage .gift-svg {
+      width: 74%; height: 74%;
+      animation: floatGift 3.4s ease-in-out infinite;
+      will-change: transform;
+    }
     @keyframes floatGift {
-      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      0%, 100% { transform: translateY(0) scale(1) rotate(-1.5deg); }
       50% { transform: translateY(-10px) scale(1.06) rotate(2deg); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
@@ -216,7 +240,7 @@
   <div id="modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
-      <div id="mStage" class="modal-stage animating"></div>
+      <div id="mStage" class="modal-stage"></div>
       <h3 id="mTitle" style="font-size:20px;font-weight:900;margin-bottom:4px;"></h3>
       <p id="mSub" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></p>
       <div id="mTraits" class="modal-traits"></div>
@@ -244,12 +268,12 @@
     (() => {
       const TG_USER = "tradeid777";
       const BG_GRADIENTS = {
-        "Black": "radial-gradient(circle at 50% 45%, #1d212e 0%, #030406 100%)",
-        "Neon Blue": "radial-gradient(circle at 50% 45%, #2f49d4 0%, #0c0e26 100%)",
-        "Gunmetal": "radial-gradient(circle at 50% 45%, #323a48 0%, #0a0c10 100%)",
-        "French Violet": "radial-gradient(circle at 50% 45%, #5c1e96 0%, #110124 100%)",
-        "Electric Indigo": "radial-gradient(circle at 50% 45%, #3f36a3 0%, #0b0a21 100%)",
-        "Navy Blue": "radial-gradient(circle at 50% 45%, #12243b 0%, #03060c 100%)"
+        "Black": "radial-gradient(circle at 50% 42%, #262b3b 0%, #030406 100%)",
+        "Neon Blue": "radial-gradient(circle at 50% 42%, #3a5af0 0%, #090c24 100%)",
+        "Gunmetal": "radial-gradient(circle at 50% 42%, #434d5e 0%, #0a0c10 100%)",
+        "French Violet": "radial-gradient(circle at 50% 42%, #7628bd 0%, #100122 100%)",
+        "Electric Indigo": "radial-gradient(circle at 50% 42%, #5346c9 0%, #0a0920 100%)",
+        "Navy Blue": "radial-gradient(circle at 50% 42%, #193457 0%, #03060c 100%)"
       };
       const BG_BADGE = {
         "Black": { bg: "rgba(18,20,26,.85)", fg: "#e5e7eb" },
@@ -259,16 +283,17 @@
         "Electric Indigo": { bg: "rgba(44,38,107,.85)", fg: "#e0e7ff" },
         "Navy Blue": { bg: "rgba(15,31,52,.85)", fg: "#dbeafe" }
       };
+
       const SVG_ART = {
-        socks: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M52 20h28v44c0 18-10 34-28 34-15 0-26-9-26-21 0-10 8-16 17-15l9 1V20z" fill="#e2e8f0"/><path d="M52 20h28v13H52z" fill="#38bdf8"/><circle cx="42" cy="77" r="7" fill="#00e5ff"/></svg>',
-        lolpop: '<svg class="gift-svg" viewBox="0 0 120 120"><rect x="56" y="64" width="8" height="40" rx="4" fill="#e2e8f0"/><circle cx="60" cy="46" r="28" fill="#f472b6"/><circle cx="60" cy="46" r="17" fill="#00e5ff"/><circle cx="60" cy="46" r="7" fill="#ffd166"/></svg>',
-        book: '<svg class="gift-svg" viewBox="0 0 120 120"><rect x="26" y="20" width="68" height="80" rx="8" fill="#f8fafc"/><rect x="34" y="20" width="14" height="80" fill="#ef4444"/><rect x="56" y="36" width="28" height="8" rx="4" fill="#0f172a"/><rect x="56" y="52" width="20" height="6" rx="3" fill="#64748b"/></svg>',
-        rocket: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M60 16c18 14 24 38 18 60H42c-6-22 0-46 18-60z" fill="#f8fafc"/><circle cx="60" cy="52" r="10" fill="#00e5ff"/><path d="M44 76l-14 16 16-4zM76 76l14 16-16-4z" fill="#f59e0b"/><path d="M52 78h16l-8 24z" fill="#fb7185"/></svg>',
-        lamp: '<svg class="gift-svg" viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="32" ry="15" fill="#ffd166"/><path d="M30 66c-6-10 2-22 14-22h36l12-12 8 8-12 18H30z" fill="#fbbf24"/><circle cx="60" cy="30" r="8" fill="#00e5ff"/></svg>',
-        snoop: '<svg class="gift-svg" viewBox="0 0 120 120"><circle cx="60" cy="62" r="28" fill="#94a3b8"/><rect x="30" y="50" width="60" height="14" rx="5" fill="#09090b"/><path d="M44 78q16 10 32 0" stroke="#09090b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
-        flame: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M60 16c14 18 28 32 28 52a28 28 0 0 1-56 0c0-15 8-27 16-36 0 10 5 15 12-16z" fill="#00e5ff"/><path d="M60 48c8 9 14 17 14 27a14 14 0 0 1-28 0c0-7 4-13 14-27z" fill="#e0f2fe"/></svg>',
-        panda: '<svg class="gift-svg" viewBox="0 0 120 120"><circle cx="34" cy="36" r="13" fill="#111827"/><circle cx="86" cy="36" r="13" fill="#111827"/><circle cx="60" cy="64" r="32" fill="#f8fafc"/><ellipse cx="47" cy="60" rx="8" ry="10" fill="#111827"/><ellipse cx="73" cy="60" rx="8" ry="10" fill="#111827"/><circle cx="60" cy="72" r="5" fill="#111827"/></svg>',
-        bowtie: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M22 36l38 24-38 24z" fill="#ec4899"/><path d="M98 36L60 60l38 24z" fill="#ec4899"/><rect x="52" y="48" width="16" height="24" rx="4" fill="#ffd166"/></svg>'
+        socks: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient><linearGradient id="c1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#2aabee"/></linearGradient></defs><path d="M58 22h34v52c0 22-13 41-36 41-19 0-32-11-32-26 0-12 10-20 22-18l10 1V22z" fill="url(#g1)"/><rect x="58" y="22" width="34" height="16" rx="4" fill="url(#c1)"/><circle cx="50" cy="92" r="9" fill="#0f172a"/><circle cx="48" cy="90" r="3" fill="#fff"/></svg>',
+        lolpop: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><radialGradient id="lp" cx="35%" cy="30%"><stop offset="0%" stop-color="#ff9ad5"/><stop offset="55%" stop-color="#ec4899"/><stop offset="100%" stop-color="#831843"/></radialGradient></defs><rect x="65" y="76" width="10" height="46" rx="5" fill="#e2e8f0"/><circle cx="70" cy="54" r="34" fill="url(#lp)"/><path d="M70 24a30 30 0 0 1 28 20" stroke="#00e5ff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="70" cy="54" r="14" fill="#ffd166"/><ellipse cx="56" cy="39" rx="7" ry="4" transform="rotate(-28 56 39)" fill="rgba(255,255,255,.65)"/></svg>',
+        book: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="bk" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff1f2"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><rect x="30" y="22" width="80" height="96" rx="11" fill="url(#bk)"/><rect x="30" y="22" width="19" height="96" rx="6" fill="#e11d48"/><rect x="60" y="42" width="38" height="10" rx="5" fill="#0f172a"/><rect x="60" y="60" width="28" height="8" rx="4" fill="#475569"/><path d="M74 118l7-14 7 14-7-5z" fill="#00e5ff"/></svg>',
+        rocket: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M70 16c23 17 30 46 22 73H48c-8-27-1-56 22-73z" fill="url(#rk)"/><circle cx="70" cy="60" r="13" fill="#0f172a"/><circle cx="70" cy="60" r="9" fill="#00e5ff"/><path d="M50 89l-19 20 21-5zM90 89l19 20-21-5z" fill="#f59e0b"/><path d="M58 89h24L70 124z" fill="#fb7185"/></svg>',
+        lamp: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="lm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs><ellipse cx="70" cy="84" rx="38" ry="17" fill="url(#lm)"/><path d="M32 82c-8-13 2-28 18-28h40l15-16 10 10-15 24H32z" fill="url(#lm)"/><circle cx="70" cy="30" r="11" fill="#00e5ff"/></svg>',
+        snoop: '<svg class="gift-svg" viewBox="0 0 140 140"><circle cx="70" cy="72" r="34" fill="#94a3b8"/><rect x="33" y="57" width="74" height="18" rx="6" fill="#09090b"/><rect x="42" y="61" width="21" height="10" rx="2" fill="#38bdf8"/><rect x="77" y="61" width="21" height="10" rx="2" fill="#38bdf8"/><path d="M51 94q19 12 38 0" stroke="#09090b" stroke-width="6" fill="none" stroke-linecap="round"/></svg>',
+        flame: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><path d="M70 16c18 22 35 39 35 63a35 35 0 0 1-70 0c0-19 10-34 20-45 0 12 6 19 15-18z" fill="url(#fl)"/><path d="M70 55c10 12 17 21 17 33a17 17 0 0 1-34 0c0-9 5-16 17-33z" fill="#ffffff"/></svg>',
+        panda: '<svg class="gift-svg" viewBox="0 0 140 140"><circle cx="38" cy="40" r="16" fill="#0f172a"/><circle cx="102" cy="40" r="16" fill="#0f172a"/><circle cx="70" cy="74" r="38" fill="#f8fafc"/><ellipse cx="54" cy="70" rx="10" ry="12" fill="#0f172a"/><ellipse cx="86" cy="70" rx="10" ry="12" fill="#0f172a"/><circle cx="70" cy="84" r="6" fill="#0f172a"/><circle cx="52" cy="66" r="3" fill="#fff"/><circle cx="84" cy="66" r="3" fill="#fff"/></svg>',
+        bowtie: '<svg class="gift-svg" viewBox="0 0 140 140"><defs><linearGradient id="bw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#9d174d"/></linearGradient></defs><path d="M22 42l48 30-48 30z" fill="url(#bw)"/><path d="M118 42L70 72l48 30z" fill="url(#bw)"/><rect x="59" y="57" width="22" height="30" rx="6" fill="#ffd166"/></svg>'
       };
 
       const ITEMS = [
@@ -283,7 +308,7 @@
         { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", art: "bowtie" }
       ];
 
-      let gramUsd = 0.76, showUsd = true, scrollY = 0;
+      let gramUsd = 0.76, showUsd = true;
       const picked = new Set();
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
@@ -314,14 +339,30 @@
           : "$—";
       }
 
-      function openModal(item) {
-        scrollY = window.scrollY || 0;
-        document.body.style.top = `-${scrollY}px`;
-        document.body.classList.add("modal-open");
+      function attachTilt(stage) {
+        const svg = stage.querySelector(".gift-svg");
+        if (!svg) return;
+        const move = (e) => {
+          const r = stage.getBoundingClientRect();
+          const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          svg.style.animation = "none";
+          svg.style.transform = `translate3d(${dx * 10}px, ${dy * 10}px, 0) rotateX(${-dy * 16}deg) rotateY(${dx * 16}deg) scale(1.06)`;
+        };
+        const reset = () => { svg.style.transform = ""; svg.style.animation = ""; };
+        stage.onpointerdown = move;
+        stage.onpointermove = (e) => { if (e.buttons || e.pointerType === "touch") move(e); };
+        stage.onpointerup = reset;
+        stage.onpointercancel = reset;
+        stage.onpointerleave = reset;
+      }
 
+      function openModal(item) {
+        document.body.classList.add("modal-open");
         const stage = document.getElementById("mStage");
         stage.style.background = BG_GRADIENTS[item.bg];
-        stage.innerHTML = SVG_ART[item.art];
+        stage.innerHTML = `<div class="bg-pattern"></div><div class="modal-glow"></div>${SVG_ART[item.art]}`;
+        attachTilt(stage);
 
         const nftUrl = `https://t.me/nft/${item.slug}`;
         const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${item.n} #${item.num} (${item.gram} GRAM) — ${nftUrl}`)}`;
@@ -333,17 +374,12 @@
           `<div class="trait"><small>Узор</small><b>${item.sym}</b><em>${item.symP}</em></div>`;
         document.getElementById("mOpen").href = nftUrl;
         document.getElementById("mBuy").href = buyUrl;
-        modal.scrollTop = 0;
         modal.classList.add("open");
       }
 
       function closeModal() {
         modal.classList.remove("open");
-        if (document.body.classList.contains("modal-open")) {
-          document.body.classList.remove("modal-open");
-          document.body.style.top = "";
-          window.scrollTo(0, scrollY);
-        }
+        document.body.classList.remove("modal-open");
       }
 
       function draw() {
@@ -358,6 +394,7 @@
           card.className = `card${isSel ? " selected" : ""}`;
           card.innerHTML =
             `<div class="img-wrap" style="background:${BG_GRADIENTS[it.bg]}">` +
+              `<div class="bg-pattern"></div>` +
               `<span class="b-left">${it.tag}</span>` +
               `<span class="b-right" style="background:${bd.bg};color:${bd.fg}">${it.bg}</span>` +
               SVG_ART[it.art] +
@@ -389,6 +426,9 @@
       document.getElementById("shareBtn").addEventListener("click", () => copyTxt(location.href, "Ссылка скопирована"));
       document.getElementById("modalClose").addEventListener("click", closeModal);
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener("touchmove", (e) => {
+        if (modal.classList.contains("open") && !e.target.closest(".modal-box")) e.preventDefault();
+      }, { passive: false });
       document.getElementById("clearBtn").addEventListener("click", () => { picked.clear(); updateBar(); draw(); });
       document.getElementById("usdModeBox").addEventListener("click", () => { showUsd = !showUsd; updateBar(); draw(); });
       document.getElementById("statSetBox").addEventListener("click", () => {
