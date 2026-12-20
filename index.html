@@ -124,10 +124,10 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
     }
     .gift-photo {
-      width: 100%; height: 100%; object-fit: cover; display: block;
+      width: 100%; height: 100%; object-fit: contain; display: block;
       transition: transform .28s ease;
     }
-    .img-wrap:hover .gift-photo { transform: scale(1.04); }
+    .img-wrap:hover .gift-photo { transform: scale(1.03); }
     .gift-fallback {
       width: 72%; height: 72%; display: flex; align-items: center; justify-content: center;
       font-size: 78px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6));
@@ -144,9 +144,9 @@
     .title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; gap: 6px; }
     .title-row h2 { font-size: 17px; font-weight: 800; }
     .price-pill {
-      font-size: 12px; font-weight: 900; color: #f8fafc;
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
-      padding: 2px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; color: var(--gold);
+      background: rgba(255,209,102,.1); border: 1px solid rgba(255,209,102,.32);
+      padding: 2px 9px; border-radius: 999px; white-space: nowrap;
     }
 
     .traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
@@ -183,11 +183,12 @@
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
       position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
+      background: #050609;
     }
     .modal-stage .gift-photo { animation: floatGift 3.8s ease-in-out infinite; will-change: transform; }
     @keyframes floatGift {
       0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.04) translateY(-6px); }
+      50% { transform: scale(1.03) translateY(-5px); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 
@@ -226,7 +227,7 @@
       </div>
 
       <div class="avatar-ring">
-        <img id="avatarImg" src="https://t.me/i/userpic/320/tradeid777.jpg" alt="tradeid777" />
+        <img id="avatarImg" src="./assets/avatar.jpg" alt="tradeid777" />
       </div>
 
       <h1>tradeid777 / gleb</h1>
@@ -242,7 +243,7 @@
         <div class="stat-item"><b id="statTotal">9</b><span>NFT в коллекции</span></div>
         <div class="stat-item" id="statSetBox"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
         <div class="stat-item" id="rateToggleBox"><b class="green" id="gramRate">$0.76</b><span>Курс GRAM</span></div>
-        <div class="stat-item" id="usdModeBox"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
+        <div class="stat-item" id="usdModeBox" title="Нажми для переключения GRAM / USD"><b id="estUsd">0 GRAM</b><span>Оценка выбора</span></div>
       </div>
 
       <div class="cta">
@@ -285,18 +286,19 @@
     (() => {
       const TG_USER = "tradeid777";
       const ITEMS = [
-        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦", img: "https://nft.fragment.com/gift/freshsocks-3636.webp", fallbackImg: "https://ibb.co/tPp72kwV" },
-        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭", img: "https://nft.fragment.com/gift/lolpop-3636.webp", fallbackImg: "https://ibb.co/20Q2d9bT" },
-        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕", img: "https://nft.fragment.com/gift/timelessbook-3636.webp", fallbackImg: "https://ibb.co/qTXcFgb" },
-        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀", img: "https://nft.fragment.com/gift/stellarrocket-3636.webp", fallbackImg: "https://ibb.co/XZVF3c4F" },
-        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔", img: "https://nft.fragment.com/gift/miragelamp-192.webp", fallbackImg: "https://ibb.co/4nZm2YYT" },
-        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️", img: "https://nft.fragment.com/gift/snoopdogg-7879.webp", fallbackImg: "https://ibb.co/7dg1B4gc" },
-        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥", img: "https://nft.fragment.com/gift/chillflame-3434.webp", fallbackImg: "https://ibb.co/gLT82Cjg" },
-        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼", img: "https://nft.fragment.com/gift/poolfloat-8787.webp", fallbackImg: "https://ibb.co/ycBxzS84" },
-        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀", img: "https://nft.fragment.com/gift/bowtie-7876.webp", fallbackImg: "https://ibb.co/FbV9nL5g" }
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦", img: "./assets/freshsocks-3636.jpeg" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭", img: "./assets/lolpop-3636.jpeg" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕", img: "./assets/timelessbook-3636.jpeg" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀", img: "./assets/stellarrocket-3636.jpeg" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔", img: "./assets/miragelamp-192.jpeg" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️", img: "./assets/snoopdogg-7879.jpeg" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥", img: "./assets/chillflame-3434.jpeg" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼", img: "./assets/poolfloat-8787.jpeg" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀", img: "./assets/bowtie-7876.jpeg" }
       ];
 
-      let gramUsd = 0.76, showUsd = true;
+      let gramUsd = 0.76;
+      let showUsd = false;
       const picked = new Set();
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
@@ -330,18 +332,9 @@
       function attachPhoto(wrap, item, isModal = false) {
         const img = document.createElement("img");
         img.className = "gift-photo";
-        img.referrerPolicy = "no-referrer";
         if (!isModal) img.loading = "lazy";
         img.alt = `${item.n} #${item.num}`;
-        let stage = 0;
-        img.onerror = () => {
-          if (stage === 0 && item.fallbackImg) {
-            stage = 1;
-            img.src = item.fallbackImg;
-          } else {
-            img.replaceWith(makeFallback(item.emoji));
-          }
-        };
+        img.onerror = () => img.replaceWith(makeFallback(item.emoji));
         img.src = item.img;
         wrap.appendChild(img);
       }
@@ -356,7 +349,7 @@
           : "Нажмите + на карточках для оффера";
         document.getElementById("estUsd").textContent = sel.length
           ? (showUsd ? `$${Math.round(total * gramUsd)}` : `${total} GRAM`)
-          : "$—";
+          : "0 GRAM";
       }
 
       function openModal(item) {
@@ -431,7 +424,11 @@
         if (modal.classList.contains("open") && !e.target.closest(".modal-box")) e.preventDefault();
       }, { passive: false });
       document.getElementById("clearBtn").addEventListener("click", () => { picked.clear(); updateBar(); draw(); });
-      document.getElementById("usdModeBox").addEventListener("click", () => { showUsd = !showUsd; updateBar(); draw(); });
+      document.getElementById("usdModeBox").addEventListener("click", () => {
+        showUsd = !showUsd;
+        updateBar(); draw();
+        toast(showUsd ? "Режим: USD" : "Режим: GRAM");
+      });
       document.getElementById("statSetBox").addEventListener("click", () => {
         ITEMS.filter((x) => x.s3636).forEach((x) => picked.add(x.id));
         updateBar(); draw(); toast("Сет #3636 выбран");
