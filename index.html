@@ -126,9 +126,10 @@
     }
     .gift-photo {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
-      z-index: 2; transition: opacity .25s ease, transform .28s ease;
+      z-index: 2; transition: transform .28s ease;
+      backface-visibility: hidden; -webkit-font-smoothing: antialiased;
     }
-    .img-wrap:hover .gift-photo { transform: scale(1.03); }
+    .img-wrap:hover .gift-photo { transform: translate3d(0, 0, 0) scale(1.02); }
     .gift-fallback {
       width: 72%; height: 72%; display: flex; align-items: center; justify-content: center;
       font-size: 78px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)); z-index: 2;
@@ -186,10 +187,15 @@
       position: relative; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
       background: #050609;
     }
-    .modal-stage .gift-photo { animation: floatGift 3.8s ease-in-out infinite; will-change: transform; }
-    @keyframes floatGift {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.03) translateY(-5px); }
+    .modal-stage .gift-photo {
+      animation: floatGiftModal 3.8s ease-in-out infinite;
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes floatGiftModal {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -5px, 0); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 
@@ -315,28 +321,30 @@
       let gramUsd = 0.76;
       let showUsd = false;
       const picked = new Set();
-      const animCache = {};
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
 
-      const lottieScript = document.createElement("script");
-      lottieScript.src = H + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/lottie-web/5.12.2/lottie.min.js";
-      lottieScript.onload = () => draw();
-      document.head.appendChild(lottieScript);
-
-      function hdImg(u) {
-        return H + ["wsrv", "nl"].join(".") + "/?url=" + encodeURIComponent(u);
+      function hdImg(u, size = 1280, quality = 98) {
+        return (
+          H +
+          ["wsrv", "nl"].join(".") +
+          "/?url=" +
+          encodeURIComponent(u) +
+          `&w=${size}&h=${size}&fit=contain&q=${quality}&output=webp`
+        );
       }
 
       const av = document.getElementById("avatarImg");
-      let avStage = 0;
+      const avChain = [
+        hdImg(TG_BASE + "i/userpic/320/" + TG_USER + ".jpg", 512, 98),
+        TG_BASE + "i/userpic/320/" + TG_USER + ".jpg",
+        TG_BASE + "i/userpic/160/" + TG_USER + ".jpg"
+      ];
+      let avIdx = 0;
       av.onerror = () => {
-        if (avStage === 0) {
-          avStage = 1;
-          av.src = TG_BASE + "i/userpic/160/" + TG_USER + ".jpg";
-        } else if (avStage === 1) {
-          avStage = 2;
-          av.src = hdImg(TG_BASE + "i/userpic/320/" + TG_USER + ".jpg");
+        avIdx += 1;
+        if (avIdx < avChain.length) {
+          av.src = avChain[avIdx];
         } else {
           const fb = document.createElement("div");
           fb.className = "avatar-fallback";
@@ -344,7 +352,7 @@
           av.replaceWith(fb);
         }
       };
-      av.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
+      av.src = avChain[0];
 
       document.getElementById("tgProfileLink").href = TG_BASE + TG_USER;
       document.getElementById("tgChatBtn").href = TG_BASE + TG_USER;
@@ -360,44 +368,6 @@
       };
       const fmtPrice = (gram) => showUsd ? `$${Math.round(gram * gramUsd)}` : `${gram} GRAM`;
 
-      async function getAnim(url) {
-        if (animCache[url]) return animCache[url];
-        const mirrors = [
-          url,
-          H + ["corsproxy", "io"].join(".") + "/?" + encodeURIComponent(url),
-          H + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(url)
-        ];
-        for (const u of mirrors) {
-          try {
-            const r = await fetch(u);
-            if (!r.ok) continue;
-            const data = await r.json();
-            if (data && data.layers) {
-              animCache[url] = data;
-              return data;
-            }
-          } catch {}
-        }
-        return null;
-      }
-
-      async function runAnim(box, url, img) {
-        if (!window.lottie) return;
-        const data = await getAnim(url);
-        if (!data || !box.isConnected) return;
-        const div = document.createElement("div");
-        div.style.cssText = "position:absolute;inset:-6%;width:112%;height:112%;z-index:3;pointer-events:none;";
-        box.appendChild(div);
-        const a = window.lottie.loadAnimation({
-          container: div,
-          renderer: "svg",
-          loop: true,
-          autoplay: true,
-          animationData: JSON.parse(JSON.stringify(data))
-        });
-        a.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
-      }
-
       function makeFallback(emoji) {
         const d = document.createElement("div");
         d.className = "gift-fallback";
@@ -407,27 +377,29 @@
 
       function attachGiftMedia(wrap, item, isModal = false) {
         const low = item.slug.toLowerCase();
-        const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
-        const medUrl = hdImg(CDN_GIFT + low + ".medium.jpg");
-        const lottieUrl = CDN_GIFT + low + ".lottie.json";
+        const rawLarge = CDN_GIFT + low + ".large.webp";
+        const proxyLarge = hdImg(rawLarge, isModal ? 1400 : 1280, 98);
+        const proxyMed = hdImg(CDN_GIFT + low + ".medium.jpg", 1280, 95);
 
         const img = document.createElement("img");
         img.className = "gift-photo";
         img.referrerPolicy = "no-referrer";
+        img.decoding = "async";
         if (!isModal) img.loading = "lazy";
         img.alt = `${item.n} #${item.num}`;
-        let stage = 0;
+
+        const chain = [proxyLarge, rawLarge, proxyMed];
+        let idx = 0;
         img.onerror = () => {
-          if (stage === 0) {
-            stage = 1;
-            img.src = medUrl;
+          idx += 1;
+          if (idx < chain.length) {
+            img.src = chain[idx];
           } else {
             img.replaceWith(makeFallback(item.emoji));
           }
         };
-        img.src = imgUrl;
+        img.src = chain[0];
         wrap.appendChild(img);
-        runAnim(wrap, lottieUrl, img);
       }
 
       function updateBar() {
