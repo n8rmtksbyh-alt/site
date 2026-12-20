@@ -30,7 +30,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding: 14px 12px calc(118px + env(safe-area-inset-bottom));
+      padding: 14px 12px calc(122px + env(safe-area-inset-bottom));
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
@@ -92,7 +92,6 @@
       font-size: 14px; font-weight: 700; margin-bottom: 13px;
     }
 
-    /* Все три домена в едином стиле с алмазом */
     .domains { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
     .domain-btn {
       background: rgba(0, 229, 255, 0.08);
@@ -110,6 +109,8 @@
     }
     @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
     .stat-item { padding: 4px; border-radius: 12px; }
+    .stat-item.clickable { cursor: pointer; transition: background 0.15s ease; }
+    .stat-item.clickable:hover { background: rgba(255, 255, 255, 0.04); }
     .stat-item b { display: block; font-size: 18px; font-weight: 900; }
     .stat-item b.green { color: var(--green); }
     .stat-item b.gold { color: var(--gold); }
@@ -119,11 +120,12 @@
     .btn-tg-main, .btn-set-offer {
       flex: 1; min-width: 170px; max-width: 280px; padding: 13px 16px; border-radius: var(--radius-md);
       font-weight: 800; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      cursor: pointer; border: none;
     }
     .btn-tg-main { background: linear-gradient(135deg, #006699, #0099dd); color: #fff; }
     .btn-set-offer { background: linear-gradient(135deg, #d97706, var(--gold)); color: #090703; }
 
-    /* Grid & Cards (без жёлтой обводки) */
+    /* Grid & Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 15px; }
 
     .card {
@@ -141,7 +143,15 @@
     }
     .gift-static {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      z-index: 2; transition: opacity 0.2s ease;
+      z-index: 2; transition: opacity 0.2s ease, transform 0.6s ease;
+    }
+    .gift-fallback-motion {
+      animation: tgGentleFloat 5.2s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes tgGentleFloat {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.03) translateY(-4px); }
     }
     .gift-lottie {
       position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none;
@@ -201,6 +211,12 @@
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
       position: relative; background: #050609; border: 1px solid var(--border);
+    }
+    .modal-status {
+      position: absolute; left: 10px; bottom: 10px; z-index: 6;
+      font-size: 10.5px; font-weight: 700; color: #dbeafe;
+      background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 9px; border-radius: 999px; pointer-events: none;
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
 
@@ -262,14 +278,14 @@
 
       <div class="stats">
         <div class="stat-item"><b id="statTotal">9</b><span>NFT в коллекции</span></div>
-        <div class="stat-item"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
-        <div class="stat-item"><b class="green" id="gramRate">$...</b><span>Курс GRAM</span></div>
-        <div class="stat-item"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
+        <div class="stat-item clickable" id="statSetBox" title="Выбрать сет #3636"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
+        <div class="stat-item clickable" id="rateToggleBox" title="Обновить курс"><b class="green" id="gramRate">$...</b><span>Курс GRAM</span></div>
+        <div class="stat-item clickable" id="usdModeBox" title="Переключить режим цены"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
       </div>
 
       <div class="cta">
         <a id="tgChatBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-tg-main">✈️ Связаться в Telegram</a>
-        <a id="tgSetBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-set-offer">🔥 Оффер на сет #3636</a>
+        <button id="setOfferBtn" type="button" class="btn-set-offer">🔥 Оффер на сет #3636</button>
       </div>
     </header>
 
@@ -310,7 +326,7 @@
       const TG_BASE = `${H}t.me/`;
       const TG_NFT = `${TG_BASE}nft/`;
       const CDN_GIFT = `${H}nft.fragment.com/gift/`;
-      const STORAGE_KEY = "tradeid777_picked_nft_v8";
+      const STORAGE_KEY = "tradeid777_picked_nft_v9";
 
       const BG_GRADIENTS = {
         "Black": "radial-gradient(circle at 50% 45%, #1d212e 0%, #030406 100%)",
@@ -321,7 +337,6 @@
         "Navy Blue": "radial-gradient(circle at 50% 45%, #12243b 0%, #03060c 100%)"
       };
 
-      // Монохромные бейджи под каждый фон с контрастным шрифтом
       const BG_BADGE = {
         "Black": { bg: "rgba(18, 20, 26, 0.85)", fg: "#e5e7eb", border: "rgba(255,255,255,0.18)" },
         "Neon Blue": { bg: "rgba(28, 38, 92, 0.84)", fg: "#e0e7ff", border: "rgba(165,180,252,0.3)" },
@@ -331,7 +346,6 @@
         "Navy Blue": { bg: "rgba(15, 31, 52, 0.86)", fg: "#dbeafe", border: "rgba(147,197,253,0.28)" }
       };
 
-      // Цены в GRAM (экс-TON)
       const ITEMS = [
         { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%" },
         { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
@@ -344,7 +358,7 @@
         { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
       ];
 
-      let lottieReady = false, modalAnim = null, gramUsd = null;
+      let lottieReady = false, modalAnim = null, gramUsd = null, showUsdMode = true;
       const picked = new Set(loadPicked());
       const animCache = new Map();
 
@@ -356,6 +370,9 @@
       const modal = document.getElementById("modal");
 
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const fmtPrice = (gram) => (showUsdMode && typeof gramUsd === "number")
+        ? `$${Math.round(gram * gramUsd)}`
+        : `${gram} GRAM`;
 
       function loadPicked() {
         try {
@@ -368,47 +385,53 @@
       function toast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg; el.classList.add("show");
-        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
-      async function copyTxt(text) {
+      async function copyTxt(text, label) {
         try {
           if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
           else {
             const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
             document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
           }
-          toast(`Скопировано: ${text}`);
+          toast(label || `Скопировано: ${text}`);
         } catch { toast("Не удалось скопировать"); }
       }
 
-      function fetchWithTimeout(url, ms = 4500) {
+      function fetchWithTimeout(url, ms = 3800) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), ms);
         return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
       }
 
       async function gunzipToJson(buf) {
-        if (typeof DecompressionStream === "function") {
+        if (typeof DecompressionStream !== "function") return null;
+        try {
           const ds = new DecompressionStream("gzip");
           const stream = new Response(buf).body.pipeThrough(ds);
           const text = await new Response(stream).text();
           return JSON.parse(text);
-        }
-        return null;
+        } catch { return null; }
       }
 
       async function getAnim(slugLower) {
         if (animCache.has(slugLower)) return animCache.get(slugLower);
-        const candidates = [
+        const rawUrls = [
           `${CDN_GIFT}${slugLower}.tgs`,
           `${CDN_GIFT}${slugLower}.lottie.json`
         ];
+        const candidates = [];
+        for (const u of rawUrls) {
+          candidates.push(u);
+          candidates.push(`${H}corsproxy.io/?${encodeURIComponent(u)}`);
+          candidates.push(`${H}api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
+        }
         for (const url of candidates) {
           try {
-            const res = await fetchWithTimeout(url, 4500);
+            const res = await fetchWithTimeout(url, 3200);
             if (!res.ok) continue;
-            if (url.endsWith(".tgs")) {
+            if (url.includes(".tgs")) {
               const buf = await res.arrayBuffer();
               const data = await gunzipToJson(buf);
               if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
@@ -424,10 +447,17 @@
 
       function destroyAnim(inst) { if (inst && typeof inst.destroy === "function") { try { inst.destroy(); } catch {} } }
 
-      async function mountModalLottie(container, slugLower, fallbackImg) {
-        if (!lottieReady || !window.lottie) return;
+      async function mountModalLottie(container, slugLower, fallbackImg, badge) {
+        if (!lottieReady || !window.lottie) {
+          badge.textContent = "Плавный TG-режим";
+          return;
+        }
         const data = await getAnim(slugLower);
-        if (!data || !container.isConnected || !modal.classList.contains("open")) return;
+        if (!container.isConnected || !modal.classList.contains("open")) return;
+        if (!data) {
+          badge.textContent = "Плавный TG-режим";
+          return;
+        }
 
         const layer = document.createElement("div");
         layer.className = "gift-lottie";
@@ -445,6 +475,7 @@
         const reveal = () => {
           layer.classList.add("ready");
           if (fallbackImg) fallbackImg.style.opacity = "0";
+          badge.textContent = "Lottie • 60fps";
         };
         inst.addEventListener("DOMLoaded", reveal);
         inst.addEventListener("enterFrame", reveal);
@@ -457,14 +488,17 @@
         const selectedItems = ITEMS.filter((x) => picked.has(x.id));
         selTxt.textContent = `Выбрано: ${selectedItems.length} NFT`;
         clearBtn.style.display = selectedItems.length ? "inline-flex" : "none";
-        selPreview.textContent = selectedItems.length
-          ? selectedItems.map((x) => `${x.n} #${x.num}`).join(", ")
-          : "Нажмите + на карточках для оффера";
-
-        if (!selectedItems.length) { estUsdEl.textContent = "$—"; return; }
         const totalGram = selectedItems.reduce((sum, x) => sum + x.gram, 0);
-        estUsdEl.textContent = typeof gramUsd === "number"
-          ? `~$${Math.round(totalGram * gramUsd).toLocaleString("en-US")}`
+
+        if (!selectedItems.length) {
+          selPreview.textContent = "Нажмите + на карточках для оффера";
+          estUsdEl.textContent = "$—";
+          return;
+        }
+        const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(totalGram * gramUsd)})` : "";
+        selPreview.textContent = `${totalGram} GRAM${usdPart} • ${selectedItems.map((x) => `${x.n} #${x.num}`).join(", ")}`;
+        estUsdEl.textContent = showUsdMode && typeof gramUsd === "number"
+          ? `$${Math.round(totalGram * gramUsd).toLocaleString("en-US")}`
           : `${totalGram} GRAM`;
       }
 
@@ -474,10 +508,15 @@
         box.innerHTML = ""; box.style.background = meta.bgStyle;
 
         const img = document.createElement("img");
-        img.className = "gift-static";
+        img.className = "gift-static gift-fallback-motion";
         img.referrerPolicy = "no-referrer"; img.src = meta.imgUrl; img.alt = `${item.n} #${item.num}`;
         img.onerror = () => { img.src = `${CDN_GIFT}${item.slug.toLowerCase()}.jpg`; };
         box.appendChild(img);
+
+        const badge = document.createElement("div");
+        badge.className = "modal-status";
+        badge.textContent = "Загрузка анимации...";
+        box.appendChild(badge);
 
         const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(item.gram * gramUsd)})` : "";
         document.getElementById("mTitle").textContent = `${item.n} #${item.num}`;
@@ -490,8 +529,7 @@
         document.getElementById("mBuy").href = meta.buyUrl;
         modal.classList.add("open");
 
-        // Анимация запускается только при открытии карточки (как в Telegram)
-        mountModalLottie(box, item.slug.toLowerCase(), img);
+        mountModalLottie(box, item.slug.toLowerCase(), img, badge);
       }
 
       function closeModal() { modal.classList.remove("open"); destroyAnim(modalAnim); modalAnim = null; }
@@ -528,7 +566,7 @@
           const body = document.createElement("div");
           body.className = "card-body";
           body.innerHTML =
-            `<div class="title-row"><h2>${esc(it.n)}</h2><span class="price-pill">${it.gram} GRAM</span></div>` +
+            `<div class="title-row"><h2>${esc(it.n)}</h2><span class="price-pill">${esc(fmtPrice(it.gram))}</span></div>` +
             `<div class="traits">` +
               `<div class="trait"><small>Модель</small><b>${esc(it.m)}</b><em>${esc(it.mP)}</em></div>` +
               `<div class="trait"><small>Фон</small><b>${esc(it.bg)}</b><em>${esc(it.bgP)}</em></div>` +
@@ -555,6 +593,15 @@
         grid.appendChild(frag);
       }
 
+      function sendOffer(list) {
+        const totalGram = list.reduce((s, x) => s + x.gram, 0);
+        const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(totalGram * gramUsd)})` : "";
+        const lines = list.map((x) => `${x.n} #${x.num} (${x.gram} GRAM) — ${TG_NFT}${x.slug}`).join("\n");
+        const text = `Здравствуйте! Предлагаю оффер ${totalGram} GRAM${usdPart} за:\n${lines}`;
+        copyTxt(text, "Оффер скопирован + открываю TG");
+        window.open(`${TG_BASE}${TG_USER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      }
+
       document.getElementById("statTotal").textContent = String(ITEMS.length);
       document.getElementById("statSet").textContent = String(ITEMS.filter((x) => x.s3636).length);
 
@@ -564,18 +611,37 @@
 
       document.getElementById("tgProfileLink").href = `${TG_BASE}${TG_USER}`;
       document.getElementById("tgChatBtn").href = `${TG_BASE}${TG_USER}`;
-      document.getElementById("tgSetBtn").href = `${TG_BASE}${TG_USER}?text=${encodeURIComponent("Здравствуйте! Хочу предложить оффер за полный сет #3636.")}`;
+
+      document.getElementById("setOfferBtn").addEventListener("click", () => {
+        const setItems = ITEMS.filter((x) => x.s3636);
+        setItems.forEach((x) => picked.add(x.id));
+        savePicked(); updateSelectionBar(); draw();
+        sendOffer(setItems);
+      });
+
+      document.getElementById("statSetBox").addEventListener("click", () => {
+        ITEMS.filter((x) => x.s3636).forEach((x) => picked.add(x.id));
+        savePicked(); updateSelectionBar(); draw();
+        toast("Сет #3636 выбран");
+      });
+
+      document.getElementById("usdModeBox").addEventListener("click", () => {
+        showUsdMode = !showUsdMode;
+        updateSelectionBar(); draw();
+        toast(showUsdMode ? "Цены в USD" : "Цены в GRAM");
+      });
 
       document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyTxt(btn.dataset.copy)));
-      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(window.location.href));
+      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(window.location.href, "Ссылка скопирована"));
       clearBtn.addEventListener("click", () => { picked.clear(); savePicked(); updateSelectionBar(); draw(); });
 
       document.getElementById("offerBtn").addEventListener("click", () => {
         const chosen = ITEMS.filter((x) => picked.has(x.id));
-        const totalGram = chosen.reduce((s, x) => s + x.gram, 0);
-        const lines = chosen.map((x) => `${x.n} #${x.num} (${x.gram} GRAM) — ${TG_NFT}${x.slug}`).join("\n");
-        const text = chosen.length ? `Здравствуйте! Предлагаю оффер (~${totalGram} GRAM) за:\n${lines}` : "";
-        window.open(`${TG_BASE}${TG_USER}${text ? `?text=${encodeURIComponent(text)}` : ""}`, "_blank", "noopener,noreferrer");
+        if (!chosen.length) {
+          window.open(`${TG_BASE}${TG_USER}`, "_blank", "noopener,noreferrer");
+          return;
+        }
+        sendOffer(chosen);
       });
 
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
@@ -583,18 +649,23 @@
       window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
 
       const rateEl = document.getElementById("gramRate");
-      const cachedRate = sessionStorage.getItem("gram_usd_rate");
-      if (cachedRate) { gramUsd = Number(cachedRate); rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
-      fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
+      async function loadRate() {
+        const cachedRate = sessionStorage.getItem("gram_usd_rate");
+        if (cachedRate) { gramUsd = Number(cachedRate); rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
+        try {
+          const r = await fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`, 4000);
+          if (!r.ok) return;
+          const d = await r.json();
           const usd = d?.["the-open-network"]?.usd;
           if (typeof usd === "number") {
             gramUsd = usd; rateEl.textContent = `$${usd.toFixed(2)}`;
-            sessionStorage.setItem("gram_usd_rate", String(usd)); updateSelectionBar();
+            sessionStorage.setItem("gram_usd_rate", String(usd));
+            updateSelectionBar(); draw();
           }
-        })
-        .catch(() => {});
+        } catch {}
+      }
+      document.getElementById("rateToggleBox").addEventListener("click", () => { loadRate(); toast("Обновляю курс GRAM"); });
+      loadRate();
 
       const lottieScript = document.createElement("script");
       lottieScript.src = `${H}cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js`;
@@ -602,7 +673,7 @@
       lottieScript.onload = () => { lottieReady = true; };
       document.head.appendChild(lottieScript);
 
-      // Оптимизированный снег (меньше нагрузки на GPU)
+      // Лёгкий снег без просадки FPS
       const snCv = document.getElementById("snow-canvas"), snCx = snCv.getContext("2d");
       const flakes = [];
       let rafId = null, windPhase = 0;
@@ -615,24 +686,24 @@
       }
       window.addEventListener("resize", resizeSnow); resizeSnow();
 
-      for (let i = 0; i < 85; i++) {
+      for (let i = 0; i < 80; i++) {
         const depth = Math.random();
         flakes.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          r: 0.9 + depth * 2.8,
-          vy: 0.35 + depth * 1.25,
+          r: 0.9 + depth * 2.7,
+          vy: 0.35 + depth * 1.2,
           drift: Math.random() * Math.PI * 2,
-          sway: 0.2 + depth * 0.75,
-          speed: 0.008 + depth * 0.015,
-          a: 0.16 + depth * 0.52
+          sway: 0.2 + depth * 0.7,
+          speed: 0.008 + depth * 0.014,
+          a: 0.16 + depth * 0.5
         });
       }
 
       function stepSnow() {
         const w = window.innerWidth, h = window.innerHeight;
         windPhase += 0.004;
-        const gust = Math.sin(windPhase) * 0.28;
+        const gust = Math.sin(windPhase) * 0.26;
 
         snCx.clearRect(0, 0, w, h);
         for (const f of flakes) {
