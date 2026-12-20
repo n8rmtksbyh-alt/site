@@ -24,15 +24,24 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; }
-    body {
+    html, body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding: 14px 12px calc(122px + env(safe-area-inset-bottom));
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 14px 12px calc(122px + env(safe-area-inset-bottom));
+    }
+    body.modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
     }
 
     #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
@@ -141,24 +150,27 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
-    .gift-static {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-      z-index: 2; transition: opacity 0.2s ease, transform 0.6s ease;
+    .gift-pattern {
+      position: absolute; inset: 0; opacity: 0.14; pointer-events: none;
+      background-size: 56px 56px;
     }
-    .gift-fallback-motion {
-      animation: tgGentleFloat 5.2s ease-in-out infinite;
-      transform-origin: center;
+    .gift-art {
+      position: relative; z-index: 2; width: 64%; height: 64%;
+      display: flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+      transition: transform 0.25s ease;
     }
-    @keyframes tgGentleFloat {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.03) translateY(-4px); }
+    .img-wrap:hover .gift-art { transform: scale(1.05) translateY(-3px); }
+    .gift-art img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      border-radius: 16px;
     }
-    .gift-lottie {
-      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none;
-      opacity: 0; transition: opacity 0.22s ease;
+    .gift-lottie-overlay {
+      position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      opacity: 0; transition: opacity 0.25s ease;
     }
-    .gift-lottie.ready { opacity: 1; }
-    .gift-lottie svg { width: 100% !important; height: 100% !important; display: block; }
+    .gift-lottie-overlay.ready { opacity: 1; }
+    .gift-lottie-overlay svg { width: 100% !important; height: 100% !important; display: block; }
 
     .b-left, .b-right {
       position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
@@ -194,8 +206,9 @@
 
     /* Modal */
     .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.94); backdrop-filter: blur(18px);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90; overflow-y: auto;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(18px);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90;
+      overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
     }
     .modal.open { display: flex; }
     .modal-box {
@@ -211,7 +224,20 @@
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
       position: relative; background: #050609; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none;
     }
+    .modal-gift-motion {
+      position: relative; z-index: 2; width: 68%; height: 68%;
+      display: flex; align-items: center; justify-content: center;
+      animation: tgModalFloat 3.6s ease-in-out infinite;
+      will-change: transform;
+    }
+    @keyframes tgModalFloat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-7px) scale(1.04) rotate(1.5deg); }
+    }
+    .modal-gift-motion img { width: 100%; height: 100%; object-fit: contain; border-radius: 18px; }
     .modal-status {
       position: absolute; left: 10px; bottom: 10px; z-index: 6;
       font-size: 10.5px; font-weight: 700; color: #dbeafe;
@@ -326,7 +352,7 @@
       const TG_BASE = `${H}t.me/`;
       const TG_NFT = `${TG_BASE}nft/`;
       const CDN_GIFT = `${H}nft.fragment.com/gift/`;
-      const STORAGE_KEY = "tradeid777_picked_nft_v9";
+      const STORAGE_KEY = "tradeid777_picked_nft_v10";
 
       const BG_GRADIENTS = {
         "Black": "radial-gradient(circle at 50% 45%, #1d212e 0%, #030406 100%)",
@@ -347,18 +373,18 @@
       };
 
       const ITEMS = [
-        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%" },
-        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
-        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
-        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
-        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
-        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
-        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
-        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
-        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀" }
       ];
 
-      let lottieReady = false, modalAnim = null, gramUsd = null, showUsdMode = true;
+      let lottieReady = false, modalAnim = null, gramUsd = 0.76, showUsdMode = true, scrollY = 0;
       const picked = new Set(loadPicked());
       const animCache = new Map();
 
@@ -373,6 +399,11 @@
       const fmtPrice = (gram) => (showUsdMode && typeof gramUsd === "number")
         ? `$${Math.round(gram * gramUsd)}`
         : `${gram} GRAM`;
+
+      function patternSvg(emoji) {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><text x='8' y='34' font-size='22'>${emoji}</text></svg>`;
+        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      }
 
       function loadPicked() {
         try {
@@ -399,7 +430,7 @@
         } catch { toast("Не удалось скопировать"); }
       }
 
-      function fetchWithTimeout(url, ms = 3800) {
+      function fetchWithTimeout(url, ms = 2200) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), ms);
         return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
@@ -417,23 +448,16 @@
 
       async function getAnim(slugLower) {
         if (animCache.has(slugLower)) return animCache.get(slugLower);
-        const rawUrls = [
+        const candidates = [
           `${CDN_GIFT}${slugLower}.tgs`,
           `${CDN_GIFT}${slugLower}.lottie.json`
         ];
-        const candidates = [];
-        for (const u of rawUrls) {
-          candidates.push(u);
-          candidates.push(`${H}corsproxy.io/?${encodeURIComponent(u)}`);
-          candidates.push(`${H}api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
-        }
         for (const url of candidates) {
           try {
-            const res = await fetchWithTimeout(url, 3200);
+            const res = await fetchWithTimeout(url, 1800);
             if (!res.ok) continue;
-            if (url.includes(".tgs")) {
-              const buf = await res.arrayBuffer();
-              const data = await gunzipToJson(buf);
+            if (url.endsWith(".tgs")) {
+              const data = await gunzipToJson(await res.arrayBuffer());
               if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
             } else {
               const data = await res.json();
@@ -447,22 +471,19 @@
 
       function destroyAnim(inst) { if (inst && typeof inst.destroy === "function") { try { inst.destroy(); } catch {} } }
 
-      async function mountModalLottie(container, slugLower, fallbackImg, badge) {
+      async function tryModalLottie(container, slugLower, motionEl, badge) {
         if (!lottieReady || !window.lottie) {
-          badge.textContent = "Плавный TG-режим";
+          badge.textContent = "TG Motion • 60fps";
           return;
         }
         const data = await getAnim(slugLower);
-        if (!container.isConnected || !modal.classList.contains("open")) return;
-        if (!data) {
-          badge.textContent = "Плавный TG-режим";
+        if (!data || !container.isConnected || !modal.classList.contains("open")) {
+          badge.textContent = "TG Motion • 60fps";
           return;
         }
-
         const layer = document.createElement("div");
-        layer.className = "gift-lottie";
+        layer.className = "gift-lottie-overlay";
         container.appendChild(layer);
-
         const inst = window.lottie.loadAnimation({
           container: layer,
           renderer: "svg",
@@ -471,15 +492,13 @@
           rendererSettings: { preserveAspectRatio: "xMidYMid slice" },
           animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
         });
-
         const reveal = () => {
           layer.classList.add("ready");
-          if (fallbackImg) fallbackImg.style.opacity = "0";
+          if (motionEl) motionEl.style.opacity = "0";
           badge.textContent = "Lottie • 60fps";
         };
         inst.addEventListener("DOMLoaded", reveal);
         inst.addEventListener("enterFrame", reveal);
-
         destroyAnim(modalAnim);
         modalAnim = inst;
       }
@@ -502,20 +521,59 @@
           : `${totalGram} GRAM`;
       }
 
+      function attachTilt(stage, motionEl) {
+        let active = false;
+        const move = (clientX, clientY) => {
+          const r = stage.getBoundingClientRect();
+          const dx = (clientX - (r.left + r.width / 2)) / (r.width / 2);
+          const dy = (clientY - (r.top + r.height / 2)) / (r.height / 2);
+          motionEl.style.animation = "none";
+          motionEl.style.transform = `translate3d(${dx * 10}px, ${dy * 10}px, 0) rotateX(${-dy * 14}deg) rotateY(${dx * 14}deg) scale(1.06)`;
+        };
+        stage.addEventListener("pointerdown", (e) => { active = true; move(e.clientX, e.clientY); });
+        stage.addEventListener("pointermove", (e) => { if (active) move(e.clientX, e.clientY); });
+        const reset = () => {
+          active = false;
+          motionEl.style.transform = "";
+          motionEl.style.animation = "";
+        };
+        stage.addEventListener("pointerup", reset);
+        stage.addEventListener("pointercancel", reset);
+        stage.addEventListener("pointerleave", reset);
+      }
+
       function openModal(item, meta) {
+        scrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = `-${scrollY}px`;
+        document.body.classList.add("modal-open");
+
         const box = document.getElementById("mImgBox");
         destroyAnim(modalAnim); modalAnim = null;
-        box.innerHTML = ""; box.style.background = meta.bgStyle;
+        box.innerHTML = "";
+        box.style.background = meta.bgStyle;
 
+        const pat = document.createElement("div");
+        pat.className = "gift-pattern";
+        pat.style.backgroundImage = patternSvg(item.emoji);
+        box.appendChild(pat);
+
+        const motionEl = document.createElement("div");
+        motionEl.className = "modal-gift-motion";
         const img = document.createElement("img");
-        img.className = "gift-static gift-fallback-motion";
-        img.referrerPolicy = "no-referrer"; img.src = meta.imgUrl; img.alt = `${item.n} #${item.num}`;
-        img.onerror = () => { img.src = `${CDN_GIFT}${item.slug.toLowerCase()}.jpg`; };
-        box.appendChild(img);
+        img.referrerPolicy = "no-referrer";
+        img.alt = `${item.n} #${item.num}`;
+        img.src = meta.imgUrl;
+        img.onerror = () => {
+          img.onerror = () => { img.replaceWith(makeEmojiFallback(item.emoji)); };
+          img.src = `${CDN_GIFT}${item.slug.toLowerCase()}.jpg`;
+        };
+        motionEl.appendChild(img);
+        box.appendChild(motionEl);
+        attachTilt(box, motionEl);
 
         const badge = document.createElement("div");
         badge.className = "modal-status";
-        badge.textContent = "Загрузка анимации...";
+        badge.textContent = "TG Motion • 60fps";
         box.appendChild(badge);
 
         const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(item.gram * gramUsd)})` : "";
@@ -527,12 +585,28 @@
           `<div class="trait"><small>Узор</small><b>${esc(item.sym)}</b><em>${esc(item.symP)}</em></div>`;
         document.getElementById("mOpen").href = meta.nftUrl;
         document.getElementById("mBuy").href = meta.buyUrl;
+        modal.scrollTop = 0;
         modal.classList.add("open");
 
-        mountModalLottie(box, item.slug.toLowerCase(), img, badge);
+        tryModalLottie(box, item.slug.toLowerCase(), motionEl, badge);
       }
 
-      function closeModal() { modal.classList.remove("open"); destroyAnim(modalAnim); modalAnim = null; }
+      function closeModal() {
+        modal.classList.remove("open");
+        destroyAnim(modalAnim); modalAnim = null;
+        if (document.body.classList.contains("modal-open")) {
+          document.body.classList.remove("modal-open");
+          document.body.style.top = "";
+          window.scrollTo(0, scrollY);
+        }
+      }
+
+      function makeEmojiFallback(emoji) {
+        const span = document.createElement("div");
+        span.textContent = emoji;
+        span.style.cssText = "font-size:88px;line-height:1;user-select:none;";
+        return span;
+      }
 
       function draw() {
         grid.innerHTML = "";
@@ -553,14 +627,21 @@
           wrap.className = "img-wrap";
           wrap.style.background = bgStyle;
           wrap.innerHTML =
+            `<div class="gift-pattern" style="background-image:${patternSvg(it.emoji)}"></div>` +
             `<span class="b-left">${esc(it.tag)}</span>` +
             `<span class="b-right" style="background:${bd.bg};color:${bd.fg};border-color:${bd.border};">${esc(it.bg)}</span>`;
 
+          const art = document.createElement("div");
+          art.className = "gift-art";
           const im = document.createElement("img");
-          im.className = "gift-static"; im.referrerPolicy = "no-referrer"; im.loading = "lazy";
+          im.referrerPolicy = "no-referrer"; im.loading = "lazy";
           im.alt = `${it.n} #${it.num}`; im.src = imgUrl;
-          im.onerror = () => { im.src = `${CDN_GIFT}${low}.jpg`; };
-          wrap.appendChild(im);
+          im.onerror = () => {
+            im.onerror = () => { im.replaceWith(makeEmojiFallback(it.emoji)); };
+            im.src = `${CDN_GIFT}${low}.jpg`;
+          };
+          art.appendChild(im);
+          wrap.appendChild(art);
           wrap.addEventListener("click", () => openModal(it, { imgUrl, nftUrl, buyUrl, bgStyle }));
 
           const body = document.createElement("div");
@@ -652,8 +733,9 @@
       async function loadRate() {
         const cachedRate = sessionStorage.getItem("gram_usd_rate");
         if (cachedRate) { gramUsd = Number(cachedRate); rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
+        else { rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
         try {
-          const r = await fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`, 4000);
+          const r = await fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`, 2500);
           if (!r.ok) return;
           const d = await r.json();
           const usd = d?.["the-open-network"]?.usd;
@@ -673,7 +755,7 @@
       lottieScript.onload = () => { lottieReady = true; };
       document.head.appendChild(lottieScript);
 
-      // Лёгкий снег без просадки FPS
+      // Лёгкий снег
       const snCv = document.getElementById("snow-canvas"), snCx = snCv.getContext("2d");
       const flakes = [];
       let rafId = null, windPhase = 0;
@@ -686,24 +768,24 @@
       }
       window.addEventListener("resize", resizeSnow); resizeSnow();
 
-      for (let i = 0; i < 80; i++) {
+      for (let i = 0; i < 70; i++) {
         const depth = Math.random();
         flakes.push({
           x: Math.random() * window.innerWidth,
           y: Math.random() * window.innerHeight,
-          r: 0.9 + depth * 2.7,
-          vy: 0.35 + depth * 1.2,
+          r: 0.9 + depth * 2.5,
+          vy: 0.35 + depth * 1.15,
           drift: Math.random() * Math.PI * 2,
-          sway: 0.2 + depth * 0.7,
-          speed: 0.008 + depth * 0.014,
-          a: 0.16 + depth * 0.5
+          sway: 0.2 + depth * 0.65,
+          speed: 0.008 + depth * 0.013,
+          a: 0.15 + depth * 0.45
         });
       }
 
       function stepSnow() {
         const w = window.innerWidth, h = window.innerHeight;
         windPhase += 0.004;
-        const gust = Math.sin(windPhase) * 0.26;
+        const gust = Math.sin(windPhase) * 0.24;
 
         snCx.clearRect(0, 0, w, h);
         for (const f of flakes) {
