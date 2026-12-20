@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>tradeid777 / gleb — GRAM NFT Gifts Vault</title>
   <style>
@@ -77,7 +78,7 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
     }
     .avatar-ring img, .avatar-fallback {
-      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 35%;
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 48%;
       background: #060810; display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 28px; color: #fff;
     }
@@ -124,13 +125,13 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
     }
     .gift-photo {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-      transition: transform .28s ease;
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
+      z-index: 2; transition: opacity .25s ease, transform .28s ease;
     }
     .img-wrap:hover .gift-photo { transform: scale(1.03); }
     .gift-fallback {
       width: 72%; height: 72%; display: flex; align-items: center; justify-content: center;
-      font-size: 78px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6));
+      font-size: 78px; filter: drop-shadow(0 18px 24px rgba(0,0,0,.6)); z-index: 2;
     }
 
     .b-left, .b-right {
@@ -227,11 +228,11 @@
       </div>
 
       <div class="avatar-ring">
-        <img id="avatarImg" src="./assets/avatar.jpg" alt="tradeid777" />
+        <img id="avatarImg" alt="tradeid777" />
       </div>
 
       <h1>tradeid777 / gleb</h1>
-      <a href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777</a>
+      <a id="tgProfileLink" href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777</a>
 
       <div class="domains">
         <button class="domain-btn" type="button" data-copy="crystalmoon.ton">💎 crystalmoon.ton</button>
@@ -247,7 +248,7 @@
       </div>
 
       <div class="cta">
-        <a href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="btn-tg-main">Связаться в Telegram</a>
+        <a id="tgChatBtn" href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="btn-tg-main">Связаться в Telegram</a>
         <button id="setOfferBtn" type="button" class="btn-set-offer">Оффер на сет #3636</button>
       </div>
     </header>
@@ -284,32 +285,69 @@
 
   <script>
     (() => {
+      const H = "https:" + "//";
       const TG_USER = "tradeid777";
+      const TG_BASE = H + ["t", "me"].join(".") + "/";
+      const TG_NFT = TG_BASE + "nft/";
+      const CDN_GIFT = H + ["nft", "fragment", "com"].join(".") + "/gift/";
+
+      const BG_GRADIENTS = {
+        "Black": "radial-gradient(circle at 50% 45%, #2b3040 0%, #11131a 100%)",
+        "Neon Blue": "radial-gradient(circle at 50% 45%, #4361ee 0%, #1d1e4e 100%)",
+        "Gunmetal": "radial-gradient(circle at 50% 45%, #4a5568 0%, #1a202c 100%)",
+        "French Violet": "radial-gradient(circle at 50% 45%, #7b2cbf 0%, #240046 100%)",
+        "Electric Indigo": "radial-gradient(circle at 50% 45%, #5a4fcf 0%, #1e1b4b 100%)",
+        "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)"
+      };
+
       const ITEMS = [
-        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦", img: "./assets/freshsocks-3636.jpeg" },
-        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭", img: "./assets/lolpop-3636.jpeg" },
-        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕", img: "./assets/timelessbook-3636.jpeg" },
-        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀", img: "./assets/stellarrocket-3636.jpeg" },
-        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔", img: "./assets/miragelamp-192.jpeg" },
-        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️", img: "./assets/snoopdogg-7879.jpeg" },
-        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥", img: "./assets/chillflame-3434.jpeg" },
-        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼", img: "./assets/poolfloat-8787.jpeg" },
-        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀", img: "./assets/bowtie-7876.jpeg" }
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀" }
       ];
 
       let gramUsd = 0.76;
       let showUsd = false;
       const picked = new Set();
+      const animCache = {};
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
 
+      const lottieScript = document.createElement("script");
+      lottieScript.src = H + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/lottie-web/5.12.2/lottie.min.js";
+      lottieScript.onload = () => draw();
+      document.head.appendChild(lottieScript);
+
+      function hdImg(u) {
+        return H + ["wsrv", "nl"].join(".") + "/?url=" + encodeURIComponent(u);
+      }
+
       const av = document.getElementById("avatarImg");
+      let avStage = 0;
       av.onerror = () => {
-        const fb = document.createElement("div");
-        fb.className = "avatar-fallback";
-        fb.textContent = "777";
-        av.replaceWith(fb);
+        if (avStage === 0) {
+          avStage = 1;
+          av.src = TG_BASE + "i/userpic/160/" + TG_USER + ".jpg";
+        } else if (avStage === 1) {
+          avStage = 2;
+          av.src = hdImg(TG_BASE + "i/userpic/320/" + TG_USER + ".jpg");
+        } else {
+          const fb = document.createElement("div");
+          fb.className = "avatar-fallback";
+          fb.textContent = "777";
+          av.replaceWith(fb);
+        }
       };
+      av.src = TG_BASE + "i/userpic/320/" + TG_USER + ".jpg";
+
+      document.getElementById("tgProfileLink").href = TG_BASE + TG_USER;
+      document.getElementById("tgChatBtn").href = TG_BASE + TG_USER;
 
       const toast = (msg) => {
         const el = document.getElementById("toast");
@@ -322,6 +360,44 @@
       };
       const fmtPrice = (gram) => showUsd ? `$${Math.round(gram * gramUsd)}` : `${gram} GRAM`;
 
+      async function getAnim(url) {
+        if (animCache[url]) return animCache[url];
+        const mirrors = [
+          url,
+          H + ["corsproxy", "io"].join(".") + "/?" + encodeURIComponent(url),
+          H + ["api", "allorigins", "win"].join(".") + "/raw?url=" + encodeURIComponent(url)
+        ];
+        for (const u of mirrors) {
+          try {
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const data = await r.json();
+            if (data && data.layers) {
+              animCache[url] = data;
+              return data;
+            }
+          } catch {}
+        }
+        return null;
+      }
+
+      async function runAnim(box, url, img) {
+        if (!window.lottie) return;
+        const data = await getAnim(url);
+        if (!data || !box.isConnected) return;
+        const div = document.createElement("div");
+        div.style.cssText = "position:absolute;inset:-6%;width:112%;height:112%;z-index:3;pointer-events:none;";
+        box.appendChild(div);
+        const a = window.lottie.loadAnimation({
+          container: div,
+          renderer: "svg",
+          loop: true,
+          autoplay: true,
+          animationData: JSON.parse(JSON.stringify(data))
+        });
+        a.addEventListener("DOMLoaded", () => { if (img) img.style.opacity = "0"; });
+      }
+
       function makeFallback(emoji) {
         const d = document.createElement("div");
         d.className = "gift-fallback";
@@ -329,14 +405,29 @@
         return d;
       }
 
-      function attachPhoto(wrap, item, isModal = false) {
+      function attachGiftMedia(wrap, item, isModal = false) {
+        const low = item.slug.toLowerCase();
+        const imgUrl = hdImg(CDN_GIFT + low + ".large.webp");
+        const medUrl = hdImg(CDN_GIFT + low + ".medium.jpg");
+        const lottieUrl = CDN_GIFT + low + ".lottie.json";
+
         const img = document.createElement("img");
         img.className = "gift-photo";
+        img.referrerPolicy = "no-referrer";
         if (!isModal) img.loading = "lazy";
         img.alt = `${item.n} #${item.num}`;
-        img.onerror = () => img.replaceWith(makeFallback(item.emoji));
-        img.src = item.img;
+        let stage = 0;
+        img.onerror = () => {
+          if (stage === 0) {
+            stage = 1;
+            img.src = medUrl;
+          } else {
+            img.replaceWith(makeFallback(item.emoji));
+          }
+        };
+        img.src = imgUrl;
         wrap.appendChild(img);
+        runAnim(wrap, lottieUrl, img);
       }
 
       function updateBar() {
@@ -356,10 +447,11 @@
         document.body.classList.add("modal-open");
         const stage = document.getElementById("mStage");
         stage.innerHTML = "";
-        attachPhoto(stage, item, true);
+        stage.style.background = BG_GRADIENTS[item.bg] || "#050609";
+        attachGiftMedia(stage, item, true);
 
-        const nftUrl = `https://t.me/nft/${item.slug}`;
-        const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${item.n} #${item.num} (${item.gram} GRAM) — ${nftUrl}`)}`;
+        const nftUrl = TG_NFT + item.slug;
+        const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent(`Интересует ${item.n} #${item.num} (${item.gram} GRAM) — ${nftUrl}`);
         document.getElementById("mTitle").textContent = `${item.n} #${item.num}`;
         document.getElementById("mSub").textContent = `Оценка: ${item.gram} GRAM (~$${Math.round(item.gram * gramUsd)})`;
         document.getElementById("mTraits").innerHTML =
@@ -380,16 +472,17 @@
         grid.innerHTML = "";
         ITEMS.forEach((it) => {
           const isSel = picked.has(it.id);
-          const nftUrl = `https://t.me/nft/${it.slug}`;
-          const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${it.n} #${it.num} (${it.gram} GRAM) — ${nftUrl}`)}`;
+          const nftUrl = TG_NFT + it.slug;
+          const buyUrl = TG_BASE + TG_USER + "?text=" + encodeURIComponent(`Интересует ${it.n} #${it.num} (${it.gram} GRAM) — ${nftUrl}`);
 
           const card = document.createElement("article");
           card.className = `card${isSel ? " selected" : ""}`;
 
           const wrap = document.createElement("div");
           wrap.className = "img-wrap";
+          wrap.style.background = BG_GRADIENTS[it.bg] || "#050609";
           wrap.innerHTML = `<span class="b-left">${it.tag}</span><span class="b-right">${it.bg}</span>`;
-          attachPhoto(wrap, it, false);
+          attachGiftMedia(wrap, it, false);
           wrap.addEventListener("click", () => openModal(it));
 
           const body = document.createElement("div");
@@ -439,17 +532,17 @@
         const text = `Оффер ${total} GRAM (~$${Math.round(total * gramUsd)}):\n` +
           list.map((x) => `${x.n} #${x.num} (${x.gram} GRAM)`).join("\n");
         copyTxt(text, "Оффер скопирован");
-        window.open(`https://t.me/${TG_USER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+        window.open(`${TG_BASE}${TG_USER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
       };
 
       document.getElementById("setOfferBtn").addEventListener("click", () => sendOffer(ITEMS.filter((x) => x.s3636)));
       document.getElementById("offerBtn").addEventListener("click", () => {
         const sel = ITEMS.filter((x) => picked.has(x.id));
         if (sel.length) sendOffer(sel);
-        else window.open(`https://t.me/${TG_USER}`, "_blank", "noopener,noreferrer");
+        else window.open(TG_BASE + TG_USER, "_blank", "noopener,noreferrer");
       });
 
-      fetch("https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd")
+      fetch(H + ["api", "coingecko", "com"].join(".") + "/api/v3/simple/price?ids=the-open-network&vs_currencies=usd")
         .then((r) => r.ok ? r.json() : null)
         .then((d) => {
           const usd = d?.["the-open-network"]?.usd;
