@@ -1,84 +1,748 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="cyber">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>tradeid777 / gleb — Official TON NFT Vault</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>tradeid777 / gleb — TON NFT Gifts Vault</title>
   <style>
-    :root,[data-theme="cyber"]{--bg:#05060b;--surface:rgba(14,18,31,0.85);--surface-2:rgba(20,26,44,0.96);--border:rgba(255,255,255,0.11);--accent:#00e5ff;--accent-2:#a855f7;--gold:#ffd166;--green:#00ff88;--danger:#ff4d6d;--text:#f8fafc;--muted:#8b96b3;--glow:rgba(0,229,255,0.28)}
-    [data-theme="gold"]{--bg:#090704;--surface:rgba(26,20,12,0.86);--surface-2:rgba(36,27,15,0.96);--border:rgba(255,209,102,0.2);--accent:#ffd166;--accent-2:#f59e0b;--gold:#ffe082;--green:#4ade80;--danger:#fb7185;--text:#fffbeb;--muted:#b8a682;--glow:rgba(255,209,102,0.28)}
-    [data-theme="stealth"]{--bg:#07080a;--surface:rgba(18,20,24,0.88);--surface-2:rgba(26,29,35,0.96);--border:rgba(255,255,255,0.1);--accent:#e2e8f0;--accent-2:#64748b;--gold:#fbbf24;--green:#34d399;--danger:#f87171;--text:#f1f5f9;--muted:#94a3b8;--glow:rgba(226,232,240,0.2)}
-    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-    body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:14px 12px 150px;overflow-x:hidden;transition:background .35s,color .35s}
-    #bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
-    .bg-aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 12% 8%,var(--glow),transparent 44%),radial-gradient(circle at 88% 20%,rgba(168,85,247,.14),transparent 46%),radial-gradient(circle at 50% 96%,rgba(255,209,102,.11),transparent 48%)}
-    .wrap{max-width:1060px;margin:0 auto}
-    .utility-strip{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-    .theme-switcher{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:99px;padding:3px;gap:3px}
-    .theme-btn{border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;cursor:pointer;transition:.2s}
-    .theme-btn.active{background:var(--accent);color:#05070c}
-    .util-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-    .icon-pill{background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:99px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s}
-    .icon-pill:hover{border-color:var(--accent)}
-    .hero{position:relative;background:linear-gradient(160deg,var(--surface-2),rgba(8,10,17,.96));backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid var(--border);border-radius:30px;padding:18px 16px 22px;text-align:center;margin-bottom:16px;box-shadow:0 28px 70px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.1);overflow:hidden}
-    .hero::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1.5px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),var(--gold),transparent)}
-    .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
-    .pill-live{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--accent);background:rgba(0,229,255,.08);border:1px solid var(--border);padding:6px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;cursor:pointer}
-    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.8s infinite}
-    @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.4}}
-    .avatar-stage{position:relative;width:120px;height:120px;margin:0 auto 12px;display:grid;place-items:center}
-    .avatar-orbit{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(from 0deg,var(--accent),var(--accent-2),var(--gold),var(--accent));animation:spinSlow 7s linear infinite}
-    @keyframes spinSlow{to{transform:rotate(360deg)}}
-    .avatar-inner{position:relative;width:112px;height:112px;border-radius:50%;padding:3px;background:var(--bg);z-index:1}
-    .avatar-inner img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 48%;background:#121523;display:block}
-    h1{font-size:26px;font-weight:900;letter-spacing:-.4px;margin-bottom:3px}
-    .tg-link{display:inline-flex;align-items:center;gap:5px;color:var(--accent);text-decoration:none;font-size:13.5px;font-weight:700;margin-bottom:14px}
-    .domains{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:15px}
-    .domain-chip{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-size:12px;font-weight:700;padding:7px 13px;border-radius:12px;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px}
-    .domain-chip:hover{border-color:var(--accent);transform:translateY(-1px)}
-    .domain-chip.primary{border-color:var(--accent);color:var(--accent)}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:rgba(0,0,0,.42);border:1px solid var(--border);border-radius:20px;padding:12px 6px;margin-bottom:15px}
-    .stat-item{cursor:pointer}
-    .stat-item b{display:block;font-size:17px;font-weight:900}
-    .stat-item b.green{color:var(--green)}
-    .stat-item b.gold{color:var(--gold)}
-    .stat-item span{font-size:10.5px;color:var(--muted);font-weight:600}
-    .cta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    @media(max-width:640px){.cta-row{grid-template-columns:1fr 1fr}.cta-row .btn-full{grid-column:span 2}}
-    .btn-hero{padding:12px 14px;border-radius:14px;font-weight:800;font-size:13px;text-decoration:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .18s}
-    .btn-hero:active{transform:scale(.97)}
-    .btn-tg{background:linear-gradient(135deg,#0088cc,#00b4d8);color:#fff}
-    .btn-set{background:linear-gradient(135deg,#f59e0b,#ffd166);color:#161105}
-    .btn-pick-set{background:rgba(255,209,102,.14);border:1px solid rgba(255,209,102,.45);color:var(--gold)}
-    .controls{margin-bottom:16px}
-    .search-bar{display:flex;gap:8px;margin-bottom:10px}
-    .search-input{flex:1;padding:12px 15px;border-radius:15px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;outline:none}
-    .search-input:focus{border-color:var(--accent)}
-    .ctrl-btn{padding:0 13px;border-radius:15px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-    .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-    .tabs::-webkit-scrollbar{display:none}
-    .tab{white-space:nowrap;padding:8px 14px;border-radius:99px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);font-size:12.5px;font-weight:800;cursor:pointer;transition:.2s}
-    .tab.active{background:rgba(0,229,255,.16);border-color:var(--accent);color:var(--text)}
-    .tab.gold.active{background:rgba(255,209,102,.18);border-color:var(--gold);color:var(--gold)}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:16px;perspective:1100px}
-    .grid.compact{grid-template-columns:repeat(2,1fr);gap:11px}
-    .card{background:var(--surface);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:24px;display:flex;flex-direction:column;position:relative;overflow:hidden;transform-style:preserve-3d;transition:transform .15s ease-out,box-shadow .25s,border-color .25s;animation:cardEnter .4s cubic-bezier(.16,1,.3,1) backwards}
-    @keyframes cardEnter{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .card-glare{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .25s}
-    .card:hover .card-glare{opacity:1}
-    .card.s3636{border:1.5px solid rgba(255,209,102,.78);background:linear-gradient(165deg,rgba(44,34,18,.9),rgba(13,16,28,.96))}
-    .card.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 18px 40px var(--glow)}
-    .img-wrap{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:zoom-in;background:#121624}
-    .gift-anim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;transition:opacity .25s;animation:floatGift 4.5s ease-in-out infinite}
-    @keyframes floatGift{0%,100%{transform:scale(1.03) translateY(0)}50%{transform:scale(1.08) translateY(-4px)}}
-    .badge-tl,.badge-tr,.badge-bl,.badge-br{position:absolute;padding:4px 10px;border-radius:99px;font-size:10.5px;font-weight:800;z-index:4;backdrop-filter:blur(10px)}
-    .badge-tl{top:10px;left:10px;background:rgba(7,9,16,.8);color:#fff;border:1px solid rgba(255,255,255,.14)}
-    .badge-tl.gold{background:linear-gradient(135deg,#f59e0b,#ffd166);color:#141108;border:none}
-    .badge-tr{top:10px;right:10px;background:rgba(7,9,16,.78);color:var(--accent);border:1px solid rgba(255,255,255,.14)}
-    .badge-bl{bottom:10px;left:10px;background:rgba(7,9,16,.8);color:var(--green);border:1px solid rgba(0,255,136,.3);font-size:10px}
-    .badge-br{bottom:10px;right:10px;background:rgba(7,9,16,.8);color:var(--gold);border:1px solid rgba(255,209,102,.3);font-size:10px}
-    .grid.compact .badge-bl,.grid.compact .badge-br{display:none}
-    .card-body{padding:14px;display:flex;flex-direction:column;flex:1}
-    .grid.compact .card-body{padding:10px}
-    .title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px}
+    :root {
+      --bg: #05060b;
+      --surface: rgba(15, 18, 32, 0.82);
+      --surface-2: rgba(24, 29, 49, 0.92);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --cyan: #00e5ff;
+      --purple: #9d4edd;
+      --gold: #ffd166;
+      --amber: #f59e0b;
+      --green: #00ff88;
+      --text: #f5f7fc;
+      --muted: #8f9bb8;
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 14px 12px calc(114px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 45% at 12% 8%, rgba(0, 229, 255, 0.17), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 88% 18%, rgba(157, 78, 221, 0.19), transparent 62%),
+        radial-gradient(ellipse 70% 45% at 50% 96%, rgba(255, 209, 102, 0.14), transparent 60%);
+    }
+
+    .wrap { max-width: 1060px; margin: 0 auto; }
+
+    /* Header */
+    .header-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(24, 30, 52, 0.92), rgba(9, 12, 22, 0.96));
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 22px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .header-card::before {
+      content: "";
+      position: absolute; inset: 0 auto auto 0; width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.65), rgba(255, 209, 102, 0.65), transparent);
+    }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill-live {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3);
+      padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .pill-live:hover { background: rgba(0, 229, 255, 0.16); }
+    .pill-live:active { transform: scale(0.97); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.75); opacity: 0.45; } }
+
+    .flex-btn {
+      font-size: 12px; font-weight: 700; color: #fff;
+      background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border);
+      padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: 0.15s ease;
+    }
+    .flex-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: var(--border-strong); }
+
+    .avatar-box { position: relative; width: 118px; height: 118px; margin: 0 auto 12px; }
+    .avatar-box::after {
+      content: ""; position: absolute; inset: -8px; border-radius: 50%; z-index: 0; pointer-events: none;
+      background: conic-gradient(from 0deg, var(--cyan), var(--purple), var(--gold), var(--cyan));
+      filter: blur(14px); opacity: 0.38;
+    }
+    .avatar {
+      position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--gold));
+    }
+    .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 45%; background: #121626; display: block; }
+
+    h1 { font-size: clamp(22px, 4vw, 29px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 3px; }
+    .tg-link {
+      display: inline-flex; align-items: center; gap: 6px; color: var(--cyan); text-decoration: none;
+      font-size: 14px; font-weight: 700; margin-bottom: 13px;
+    }
+    .tg-link:hover { text-decoration: underline; }
+
+    .domains { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
+    .domain-btn {
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #e6ecf8;
+      font-size: 12px; font-weight: 700; padding: 8px 13px; border-radius: 12px; cursor: pointer; transition: 0.15s ease;
+    }
+    .domain-btn:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+    .domain-btn.copy-wallet { background: rgba(0, 229, 255, 0.11); border-color: rgba(0, 229, 255, 0.36); color: var(--cyan); }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: rgba(3, 5, 11, 0.45); border: 1px solid var(--border);
+      border-radius: 20px; padding: 12px 8px; margin-bottom: 14px;
+    }
+    @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    .stat-item { padding: 4px; border-radius: 12px; }
+    .stat-item b { display: block; font-size: 18px; font-weight: 900; }
+    .stat-item b.green { color: var(--green); }
+    .stat-item b.gold { color: var(--gold); }
+    .stat-item span { font-size: 11px; color: var(--muted); }
+
+    .cta { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
+    .btn-tg-main, .btn-set-offer {
+      flex: 1; min-width: 170px; max-width: 280px; padding: 13px 16px; border-radius: var(--radius-md);
+      font-weight: 800; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-tg-main { background: linear-gradient(135deg, #0088cc, #00b4ff); color: #fff; box-shadow: 0 10px 26px rgba(0, 168, 232, 0.28); }
+    .btn-set-offer { background: linear-gradient(135deg, var(--amber), var(--gold)); color: #141108; box-shadow: 0 10px 26px rgba(245, 158, 11, 0.26); }
+    .btn-tg-main:hover, .btn-set-offer:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    /* Controls */
+    .controls {
+      position: sticky; top: 8px; z-index: 30;
+      background: rgba(9, 12, 22, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 22px; padding: 10px; margin-bottom: 16px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search {
+      flex: 1; min-width: 210px; padding: 11px 15px; border-radius: var(--radius-md);
+      border: 1px solid var(--border); background: rgba(18, 22, 38, 0.95); color: #fff; font-size: 14px; outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .search:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.14); }
+    .select-sort, .view-btn {
+      padding: 0 13px; height: 42px; border-radius: var(--radius-md); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07); color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .select-sort option { background: #101424; color: #fff; }
+
+    .tabs-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05); color: var(--muted); font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .tab.active { background: rgba(0, 229, 255, 0.16); border-color: var(--cyan); color: #fff; }
+    .tab.gold.active { background: rgba(255, 209, 102, 0.18); border-color: var(--gold); color: var(--gold); }
+    .pick-set-btn {
+      white-space: nowrap; padding: 7px 12px; border-radius: 999px;
+      border: 1px solid rgba(255, 209, 102, 0.45); background: rgba(255, 209, 102, 0.12);
+      color: var(--gold); font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .pick-set-btn:hover { background: rgba(255, 209, 102, 0.22); }
+
+    /* Grid & Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 15px; }
+    .grid.compact { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 40px 18px;
+      background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+    .card.s3636 { border: 1.5px solid rgba(255, 209, 102, 0.8); background: linear-gradient(165deg, rgba(41, 33, 20, 0.94), rgba(13, 16, 28, 0.98)); }
+    .card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1.5px var(--cyan), 0 16px 38px rgba(0, 229, 255, 0.24); }
+
+    .img-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; cursor: zoom-in; background: #141826;
+    }
+    .gift-anim {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      z-index: 2; transition: opacity 0.3s ease, transform 0.35s ease; animation: floatGift 5s ease-in-out infinite;
+    }
+    .card:hover .gift-anim { transform: scale(1.05); }
+    @keyframes floatGift { 0%, 100% { transform: scale(1.02) translateY(0); } 50% { transform: scale(1.06) translateY(-3px); } }
+    .lottie-layer { position: absolute; inset: -6%; width: 112%; height: 112%; z-index: 3; pointer-events: none; }
+
+    .b-left, .b-right {
+      position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; z-index: 4; backdrop-filter: blur(10px);
+    }
+    .b-left { left: 10px; background: rgba(7, 9, 17, 0.78); color: #fff; border: 1px solid rgba(255, 255, 255, 0.14); }
+    .b-left.gold { background: linear-gradient(135deg, var(--amber), var(--gold)); color: #141108; border: none; }
+    .b-right { right: 10px; background: rgba(7, 9, 17, 0.78); color: var(--cyan); border: 1px solid rgba(255, 255, 255, 0.14); }
+
+    .card-body { padding: 13px 13px 14px; display: flex; flex-direction: column; flex: 1; }
+    .grid.compact .card-body { padding: 10px; }
+    .title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; gap: 6px; }
+    .title-row h2 { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .grid.compact .title-row h2 { font-size: 14px; }
+    .title-row span { font-size: 13px; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+    .s3636 .title-row span { color: var(--gold); }
+
+    .traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
+    .grid.compact .traits { display: none; }
+    .trait { background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px; padding: 6px 7px; }
+    .trait small { display: block; font-size: 9.5px; color: var(--muted); }
+    .trait b { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 1px 0; }
+    .trait em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--cyan); }
+
+    .btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: auto; }
+    .grid.compact .btns { grid-template-columns: 1fr auto; }
+    .grid.compact .btn-open { display: none; }
+    .btn-open, .btn-buy, .btn-pick {
+      padding: 10px 8px; border-radius: 12px; font-size: 12px; font-weight: 700;
+      text-align: center; text-decoration: none; cursor: pointer; transition: 0.15s ease;
+    }
+    .btn-open { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #fff; }
+    .btn-open:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-buy { background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(157, 78, 221, 0.26)); border: 1px solid rgba(0, 229, 255, 0.45); color: #fff; }
+    .s3636 .btn-buy { background: linear-gradient(135deg, rgba(255, 209, 102, 0.28), rgba(245, 158, 11, 0.24)); border-color: rgba(255, 209, 102, 0.62); color: var(--gold); }
+    .btn-pick { padding: 10px 13px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--border); color: #fff; font-weight: 900; }
+    .card.selected .btn-pick { background: var(--cyan); color: #05060b; border-color: var(--cyan); }
+
+    /* Modal */
+    .modal {
+      position: fixed; inset: 0; background: rgba(3, 5, 10, 0.88); backdrop-filter: blur(18px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px; background: var(--surface-2);
+      border: 1px solid var(--border-strong); border-radius: 28px; padding: 14px; text-align: center; position: relative;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.78);
+    }
+    .modal-close {
+      position: absolute; top: 22px; right: 22px; z-index: 10;
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(5, 6, 11, 0.78); color: #fff; font-size: 16px; cursor: pointer;
+    }
+    .modal-img { width: 100%; aspect-ratio: 1 / 1; border-radius: 20px; overflow: hidden; margin-bottom: 12px; position: relative; }
+    .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+
+    /* Bottom Offer Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(8, 11, 20, 0.92); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border-strong); padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 50;
+    }
+    .bar-info { display: flex; flex-direction: column; gap: 2px; }
+    .bar-info strong { font-size: 14px; font-weight: 900; }
+    .bar-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 52vw; }
+    .bar-actions { display: flex; gap: 8px; align-items: center; }
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 700; padding: 10px 13px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-offer {
+      background: linear-gradient(135deg, #0088cc, #00b4ff); color: #fff; border: none;
+      font-size: 13.5px; font-weight: 800; padding: 11px 18px; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 168, 232, 0.3);
+    }
+
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-70px);
+      background: rgba(12, 18, 34, 0.96); border: 1px solid var(--cyan); color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      opacity: 0; transition: 0.25s ease; z-index: 100; pointer-events: none; max-width: 92vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="bg-mesh"></div>
+
+  <div class="wrap">
+    <header class="header-card">
+      <div class="top-bar">
+        <button class="pill-live" type="button" data-copy="crystalmoon.ton">
+          <span class="dot"></span> TON BLOCKCHAIN VERIFIED
+        </button>
+        <button class="flex-btn" type="button" id="shareBtn">🔗 Поделиться</button>
+      </div>
+
+      <div class="avatar-box">
+        <div class="avatar"><img id="userAvatar" alt="tradeid777" /></div>
+      </div>
+
+      <h1>tradeid777 / gleb</h1>
+      <a id="tgProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777 • Official Showcase</a>
+
+      <div class="domains">
+        <button class="domain-btn copy-wallet" type="button" data-copy="crystalmoon.ton">💎 crystalmoon.ton</button>
+        <button class="domain-btn" type="button" data-copy="tradeid-777.ton">🌐 tradeid-777.ton</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item"><b id="statTotal">9</b><span>NFT в коллекции</span></div>
+        <div class="stat-item"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
+        <div class="stat-item"><b class="green" id="tonRate">$...</b><span>Курс TON</span></div>
+        <div class="stat-item"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
+      </div>
+
+      <div class="cta">
+        <a id="tgChatBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-tg-main">✈️ Связаться в Telegram</a>
+        <a id="tgSetBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-set-offer">🔥 Оффер на сет #3636</a>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Фильтры и поиск">
+      <div class="search-row">
+        <input id="search" class="search" type="search" autocomplete="off" placeholder="Поиск по названию, номеру, модели, узору или фону..." />
+        <select id="sortSelect" class="select-sort" aria-label="Сортировка">
+          <option value="default">Порядок: витрина</option>
+          <option value="set">Сначала сет #3636</option>
+          <option value="num-asc">Номер: по возрастанию</option>
+          <option value="num-desc">Номер: по убыванию</option>
+        </select>
+        <button id="viewBtn" class="view-btn" type="button">2 в ряд</button>
+      </div>
+
+      <div class="tabs-row">
+        <div class="tabs" role="tablist">
+          <button class="tab active" type="button" data-f="all">Все (9)</button>
+          <button class="tab gold" type="button" data-f="3636">🔥 Сет #3636 (4)</button>
+          <button class="tab" type="button" data-f="rare">💎 Остальные (5)</button>
+        </div>
+        <button id="pickSetBtn" class="pick-set-btn" type="button">+ Выбрать весь сет #3636</button>
+      </div>
+    </section>
+
+    <main id="grid" class="grid"></main>
+  </div>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-box">
+      <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      <div id="mImgBox" class="modal-img"></div>
+      <h3 id="mTitle" style="font-size:20px;font-weight:900;margin-bottom:4px;"></h3>
+      <p id="mSub" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></p>
+      <div id="mTraits" class="modal-traits"></div>
+      <div style="display:flex;gap:8px;">
+        <a id="mOpen" href="#" target="_blank" rel="noopener noreferrer" class="btn-open" style="flex:1;">Открыть в Telegram ↗</a>
+        <a id="mBuy" href="#" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1;">Купить</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bottom-bar">
+    <div class="bar-info">
+      <strong id="selTxt">Выбрано: 0 NFT</strong>
+      <span id="selPreview">Нажмите + на карточках для оффера</span>
+    </div>
+    <div class="bar-actions">
+      <button id="clearBtn" class="btn-clear" type="button" style="display:none;">Сбросить</button>
+      <button id="offerBtn" class="btn-offer" type="button">Предложить оффер ↗</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано</div>
+
+  <script>
+    (() => {
+      const H = "https://";
+      const TG_USER = "tradeid777";
+      const TG_BASE = `${H}t.me/`;
+      const TG_NFT = `${TG_BASE}nft/`;
+      const CDN_GIFT = `${H}nft.fragment.com/gift/`;
+      const STORAGE_KEY = "tradeid777_picked_nft_v1";
+
+      const BG_GRADIENTS = {
+        "Black": "radial-gradient(circle at 50% 45%, #2b3040 0%, #11131a 100%)",
+        "Neon Blue": "radial-gradient(circle at 50% 45%, #4361ee 0%, #1d1e4e 100%)",
+        "Gunmetal": "radial-gradient(circle at 50% 45%, #4a5568 0%, #1a202c 100%)",
+        "French Violet": "radial-gradient(circle at 50% 45%, #7b2cbf 0%, #240046 100%)",
+        "Electric Indigo": "radial-gradient(circle at 50% 45%, #5a4fcf 0%, #1e1b4b 100%)",
+        "Navy Blue": "radial-gradient(circle at 50% 45%, #1d3557 0%, #0b132b 100%)"
+      };
+
+      const ITEMS = [
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", s3636: true, tag: "SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", s3636: false, tag: "Low Mint", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", s3636: false, tag: "Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", s3636: false, tag: "Double #", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", s3636: false, tag: "Double #", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", s3636: false, tag: "Rare", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%" }
+      ];
+
+      let curTab = "all";
+      let sortMode = "default";
+      let isCompact = false;
+      let lottieReady = false;
+      let modalAnim = null;
+      let tonUsd = null;
+
+      const picked = new Set(loadPicked());
+      const animCache = new Map();
+      const activeCardAnims = new Map();
+
+      const grid = document.getElementById("grid");
+      const search = document.getElementById("search");
+      const sortSelect = document.getElementById("sortSelect");
+      const viewBtn = document.getElementById("viewBtn");
+      const selTxt = document.getElementById("selTxt");
+      const selPreview = document.getElementById("selPreview");
+      const estUsdEl = document.getElementById("estUsd");
+      const clearBtn = document.getElementById("clearBtn");
+      const modal = document.getElementById("modal");
+
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      function loadPicked() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const arr = JSON.parse(raw || "[]");
+          return Array.isArray(arr) ? arr.filter((id) => ITEMS.some((it) => it.id === id)) : [];
+        } catch { return []; }
+      }
+
+      function savePicked() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...picked])); } catch {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      async function copyTxt(text) {
+        try {
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+          else {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+            document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+          }
+          toast(`Скопировано: ${text}`);
+        } catch { toast("Не удалось скопировать"); }
+      }
+
+      const hdImg = (url) => `${H}wsrv.nl/?url=${encodeURIComponent(url)}`;
+
+      function fetchWithTimeout(url, ms = 4500) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+      }
+
+      async function getAnim(url) {
+        if (animCache.has(url)) return animCache.get(url);
+        const mirrors = [url, `${H}corsproxy.io/?${encodeURIComponent(url)}`, `${H}api.allorigins.win/raw?url=${encodeURIComponent(url)}`];
+        for (const u of mirrors) {
+          try {
+            const res = await fetchWithTimeout(u);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && Array.isArray(data.layers)) { animCache.set(url, data); return data; }
+          } catch {}
+        }
+        animCache.set(url, null);
+        return null;
+      }
+
+      function destroyAnim(inst) {
+        if (inst && typeof inst.destroy === "function") { try { inst.destroy(); } catch {} }
+      }
+
+      async function mountLottie(container, url, fallbackImg, key, isModal = false) {
+        if (!lottieReady || !window.lottie) return;
+        const data = await getAnim(url);
+        if (!data || !container.isConnected) return;
+        const layer = document.createElement("div");
+        layer.className = "lottie-layer";
+        container.appendChild(layer);
+        const inst = window.lottie.loadAnimation({
+          container: layer, renderer: "svg", loop: true, autoplay: true,
+          animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
+        });
+        inst.addEventListener("DOMLoaded", () => { if (fallbackImg) fallbackImg.style.opacity = "0"; });
+        if (isModal) { destroyAnim(modalAnim); modalAnim = inst; }
+        else { destroyAnim(activeCardAnims.get(key)); activeCardAnims.set(key, inst); }
+      }
+
+      function updateSelectionBar() {
+        const selectedItems = ITEMS.filter((x) => picked.has(x.id));
+        selTxt.textContent = `Выбрано: ${selectedItems.length} NFT`;
+        clearBtn.style.display = selectedItems.length ? "inline-flex" : "none";
+        selPreview.textContent = selectedItems.length
+          ? selectedItems.map((x) => `${x.n} #${x.num}`).join(", ")
+          : "Нажмите + на карточках для оффера";
+
+        if (!selectedItems.length || typeof tonUsd !== "number") {
+          estUsdEl.textContent = "$—";
+        } else {
+          // Ориентировочная оценка: сет #3636 дороже базовых
+          const estTon = selectedItems.reduce((sum, x) => sum + (x.s3636 ? 45 : 22), 0);
+          estUsdEl.textContent = `~$${Math.round(estTon * tonUsd)}`;
+        }
+      }
+
+      function openModal(item, meta) {
+        const box = document.getElementById("mImgBox");
+        destroyAnim(modalAnim); modalAnim = null;
+        box.innerHTML = ""; box.style.background = meta.bgStyle;
+
+        const img = document.createElement("img");
+        img.referrerPolicy = "no-referrer"; img.src = meta.imgUrl; img.alt = `${item.n} #${item.num}`;
+        img.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;";
+        img.onerror = () => { img.src = hdImg(`${CDN_GIFT}${item.slug.toLowerCase()}.medium.jpg`); };
+        box.appendChild(img);
+        mountLottie(box, meta.lottieUrl, img, item.id, true);
+
+        document.getElementById("mTitle").textContent = `${item.n} #${item.num}`;
+        document.getElementById("mSub").textContent = item.s3636 ? "Участник полного сета #3636" : `Категория: ${item.tag}`;
+        document.getElementById("mTraits").innerHTML =
+          `<div class="trait"><small>Модель</small><b>${esc(item.m)}</b><em>${esc(item.mP)}</em></div>` +
+          `<div class="trait"><small>Фон</small><b>${esc(item.bg)}</b><em>${esc(item.bgP)}</em></div>` +
+          `<div class="trait"><small>Узор</small><b>${esc(item.sym)}</b><em>${esc(item.symP)}</em></div>`;
+        document.getElementById("mOpen").href = meta.nftUrl;
+        document.getElementById("mBuy").href = meta.buyUrl;
+        modal.classList.add("open");
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        destroyAnim(modalAnim); modalAnim = null;
+      }
+
+      function getFilteredItems() {
+        const q = search.value.trim().toLowerCase();
+        const filtered = ITEMS.filter((g) => {
+          const tabOk = curTab === "all" || (curTab === "3636" && g.s3636) || (curTab === "rare" && !g.s3636);
+          if (!tabOk) return false;
+          if (!q) return true;
+          return [g.n, g.num, g.bg, g.m, g.sym, g.tag].some((v) => v.toLowerCase().includes(q));
+        });
+        if (sortMode === "set") filtered.sort((a, b) => Number(b.s3636) - Number(a.s3636) || a.id - b.id);
+        else if (sortMode === "num-asc") filtered.sort((a, b) => Number(a.num) - Number(b.num));
+        else if (sortMode === "num-desc") filtered.sort((a, b) => Number(b.num) - Number(a.num));
+        return filtered;
+      }
+
+      function draw() {
+        activeCardAnims.forEach((inst) => destroyAnim(inst));
+        activeCardAnims.clear();
+
+        const list = getFilteredItems();
+        grid.innerHTML = "";
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty">Ничего не найдено. Попробуйте изменить запрос или фильтр.</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach((it) => {
+          const low = it.slug.toLowerCase();
+          const nftUrl = `${TG_NFT}${it.slug}`;
+          const imgUrl = hdImg(`${CDN_GIFT}${low}.large.webp`);
+          const lottieUrl = `${CDN_GIFT}${low}.lottie.json`;
+          const buyUrl = `${TG_BASE}${TG_USER}?text=${encodeURIComponent(`Здравствуйте! Интересует ${it.n} #${it.num} (${nftUrl})`)}`;
+          const isSel = picked.has(it.id);
+          const bgStyle = BG_GRADIENTS[it.bg] || "#141826";
+
+          const card = document.createElement("article");
+          card.className = `card${it.s3636 ? " s3636" : ""}${isSel ? " selected" : ""}`;
+
+          const wrap = document.createElement("div");
+          wrap.className = "img-wrap";
+          wrap.style.background = bgStyle;
+          wrap.innerHTML =
+            `<span class="b-left${it.s3636 ? " gold" : ""}">${it.s3636 ? "🔥 " : "✨ "}${esc(it.tag)}</span>` +
+            `<span class="b-right">${esc(it.bg)}</span>`;
+
+          const im = document.createElement("img");
+          im.className = "gift-anim"; im.referrerPolicy = "no-referrer"; im.loading = "lazy";
+          im.alt = `${it.n} #${it.num}`; im.src = imgUrl;
+          im.onerror = () => { im.src = hdImg(`${CDN_GIFT}${low}.medium.jpg`); };
+          wrap.appendChild(im);
+          wrap.addEventListener("click", () => openModal(it, { imgUrl, lottieUrl, nftUrl, buyUrl, bgStyle }));
+          mountLottie(wrap, lottieUrl, im, it.id, false);
+
+          const body = document.createElement("div");
+          body.className = "card-body";
+          body.innerHTML =
+            `<div class="title-row"><h2>${esc(it.n)}</h2><span>#${esc(it.num)}</span></div>` +
+            `<div class="traits">` +
+              `<div class="trait"><small>Модель</small><b>${esc(it.m)}</b><em>${esc(it.mP)}</em></div>` +
+              `<div class="trait"><small>Фон</small><b>${esc(it.bg)}</b><em>${esc(it.bgP)}</em></div>` +
+              `<div class="trait"><small>Узор</small><b>${esc(it.sym)}</b><em>${esc(it.symP)}</em></div>` +
+            `</div>` +
+            `<div class="btns">` +
+              `<a class="btn-open" href="${esc(nftUrl)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>` +
+              `<a class="btn-buy" href="${esc(buyUrl)}" target="_blank" rel="noopener noreferrer">Купить</a>` +
+              `<button class="btn-pick" type="button" aria-label="Выбрать NFT">${isSel ? "✓" : "+"}</button>` +
+            `</div>`;
+
+          const pickBtn = body.querySelector(".btn-pick");
+          pickBtn.addEventListener("click", () => {
+            if (picked.has(it.id)) picked.delete(it.id); else picked.add(it.id);
+            savePicked();
+            card.classList.toggle("selected", picked.has(it.id));
+            pickBtn.textContent = picked.has(it.id) ? "✓" : "+";
+            updateSelectionBar();
+          });
+
+          card.append(wrap, body);
+          frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+      }
+
+      document.getElementById("statTotal").textContent = String(ITEMS.length);
+      document.getElementById("statSet").textContent = String(ITEMS.filter((x) => x.s3636).length);
+
+      const avImg = document.getElementById("userAvatar");
+      avImg.src = `${TG_BASE}i/userpic/320/${TG_USER}.jpg`;
+      avImg.onerror = () => { avImg.src = `${TG_BASE}i/userpic/160/${TG_USER}.jpg`; };
+
+      document.getElementById("tgProfileLink").href = `${TG_BASE}${TG_USER}`;
+      document.getElementById("tgChatBtn").href = `${TG_BASE}${TG_USER}`;
+      document.getElementById("tgSetBtn").href = `${TG_BASE}${TG_USER}?text=${encodeURIComponent("Здравствуйте! Хочу предложить оффер за полный сет #3636.")}`;
+
+      document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyTxt(btn.dataset.copy)));
+      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(window.location.href));
+
+      document.querySelectorAll(".tab").forEach((t) => {
+        t.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+          t.classList.add("active"); curTab = t.dataset.f; draw();
+        });
+      });
+
+      document.getElementById("pickSetBtn").addEventListener("click", () => {
+        ITEMS.filter((x) => x.s3636).forEach((x) => picked.add(x.id));
+        savePicked(); updateSelectionBar(); draw();
+        toast("Весь сет #3636 добавлен в оффер");
+      });
+
+      sortSelect.addEventListener("change", () => { sortMode = sortSelect.value; draw(); });
+      viewBtn.addEventListener("click", () => {
+        isCompact = !isCompact; grid.classList.toggle("compact", isCompact);
+        viewBtn.textContent = isCompact ? "1 в ряд" : "2 в ряд";
+      });
+      search.addEventListener("input", draw);
+
+      clearBtn.addEventListener("click", () => { picked.clear(); savePicked(); updateSelectionBar(); draw(); });
+
+      document.getElementById("offerBtn").addEventListener("click", () => {
+        const links = ITEMS.filter((x) => picked.has(x.id)).map((x) => `${TG_NFT}${x.slug}`).join("\n");
+        const url = `${TG_BASE}${TG_USER}${links ? `?text=${encodeURIComponent(`Здравствуйте! Предлагаю оффер за:\n${links}`)}` : ""}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById("modalClose").addEventListener("click", closeModal);
+      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+      const rateEl = document.getElementById("tonRate");
+      const cachedRate = sessionStorage.getItem("ton_usd_rate");
+      if (cachedRate) { tonUsd = Number(cachedRate); rateEl.textContent = `$${tonUsd.toFixed(2)}`; }
+      fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          const usd = d?.["the-open-network"]?.usd;
+          if (typeof usd === "number") {
+            tonUsd = usd;
+            rateEl.textContent = `$${usd.toFixed(2)}`;
+            sessionStorage.setItem("ton_usd_rate", String(usd));
+            updateSelectionBar();
+          }
+        })
+        .catch(() => {});
+
+      const lottieScript = document.createElement("script");
+      lottieScript.src = `${H}cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js`;
+      lottieScript.async = true;
+      lottieScript.onload = () => { lottieReady = true; draw(); };
+      document.head.appendChild(lottieScript);
+
+      const cv = document.getElementById("bg-canvas");
+      const cx = cv.getContext("2d");
+      const pts = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.floor(window.innerWidth * dpr);
+        cv.height = Math.floor(window.innerHeight * dpr);
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeCanvas); resizeCanvas();
+
+      for (let i = 0; i < 32; i++) {
+        pts.push({
+          x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+          r: Math.random() * 1.6 + 0.5, vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+          c: i % 3 === 0 ? "#00e5ff" : i % 3 === 1 ? "#9d4edd" : "#ffd166"
+        });
+      }
+
+      function stepCanvas() {
+        cx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        cx.globalAlpha = 0.52;
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > window.innerWidth) p.vx *= -1;
+          if (p.y < 0 || p.y > window.innerHeight) p.vy *= -1;
+          cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, Math.PI * 2); cx.fillStyle = p.c; cx.fill();
+        }
+        rafId = requestAnimationFrame(stepCanvas);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { cancelAnimationFrame(rafId); rafId = null; }
+        else if (!rafId) { rafId = requestAnimationFrame(stepCanvas); }
+      });
+
+      rafId = requestAnimationFrame(stepCanvas);
+      updateSelectionBar();
+      draw();
+    })();
+  </script>
+</body>
+</html>
