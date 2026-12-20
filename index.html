@@ -2,7 +2,6 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>tradeid777 / gleb — GRAM NFT Gifts Vault</title>
   <style>
@@ -32,84 +31,40 @@
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
-    body {
-      padding: 14px 12px calc(122px + env(safe-area-inset-bottom));
-    }
-    body.modal-open {
-      position: fixed;
-      left: 0;
-      right: 0;
-      width: 100%;
-      overflow: hidden;
-      touch-action: none;
-    }
+    body { padding: 14px 12px calc(122px + env(safe-area-inset-bottom)); }
+    body.modal-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none; }
 
-    #snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
-    .void-glow {
-      position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(42, 171, 238, 0.05), transparent 44%),
-        radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.03), transparent 48%);
-    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
 
-    .wrap { max-width: 1060px; margin: 0 auto; position: relative; z-index: 2; }
-
-    /* Header */
     .header-card {
-      position: relative;
       background: linear-gradient(180deg, #090b12 0%, #020305 100%);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-xl);
       padding: 18px 18px 22px;
       text-align: center;
       margin-bottom: 16px;
-      box-shadow: 0 28px 90px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      overflow: hidden;
     }
-
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .pill-live {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.04em; color: #e8f6ff;
+      font-size: 11px; font-weight: 800; color: #e8f6ff;
       background: rgba(42, 171, 238, 0.09); border: 1px solid rgba(42, 171, 238, 0.32);
       padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
-    .verified-badge {
-      width: 15px; height: 15px; border-radius: 50%; background: var(--tg-blue); color: #000;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; flex-shrink: 0;
-    }
-    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.75); opacity: 0.45; } }
-
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
     .flex-btn {
       font-size: 12px; font-weight: 700; color: #fff;
       background: #0c0e16; border: 1px solid var(--border-strong);
       padding: 6px 13px; border-radius: 999px; cursor: pointer;
     }
 
-    .avatar-box { position: relative; width: 116px; height: 116px; margin: 0 auto 12px; }
-    .avatar {
-      width: 100%; height: 100%; border-radius: 50%; padding: 2px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
-    }
-    .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 45%; background: #050609; display: block; }
-
-    h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; letter-spacing: -0.02em; margin-bottom: 4px; }
-    .tg-link {
-      display: inline-flex; align-items: center; gap: 6px; color: var(--tg-blue); text-decoration: none;
-      font-size: 14px; font-weight: 700; margin-bottom: 13px;
-    }
+    h1 { font-size: clamp(22px, 4vw, 30px); font-weight: 900; margin-bottom: 4px; }
+    .tg-link { display: inline-block; color: var(--tg-blue); text-decoration: none; font-size: 14px; font-weight: 700; margin-bottom: 13px; }
 
     .domains { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
     .domain-btn {
-      background: rgba(0, 229, 255, 0.08);
-      border: 1px solid rgba(0, 229, 255, 0.32);
-      color: var(--cyan);
-      font-size: 12px; font-weight: 700; padding: 8px 13px; border-radius: 12px; cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease;
+      background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.32);
+      color: var(--cyan); font-size: 12px; font-weight: 700; padding: 8px 13px; border-radius: 12px; cursor: pointer;
     }
-    .domain-btn:hover { transform: translateY(-1px); background: rgba(0, 229, 255, 0.14); }
 
     .stats {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -117,9 +72,7 @@
       border-radius: 20px; padding: 12px 8px; margin-bottom: 14px;
     }
     @media (max-width: 600px) { .stats { grid-template-columns: repeat(2, 1fr); } }
-    .stat-item { padding: 4px; border-radius: 12px; }
-    .stat-item.clickable { cursor: pointer; transition: background 0.15s ease; }
-    .stat-item.clickable:hover { background: rgba(255, 255, 255, 0.04); }
+    .stat-item { padding: 4px; border-radius: 12px; cursor: pointer; }
     .stat-item b { display: block; font-size: 18px; font-weight: 900; }
     .stat-item b.green { color: var(--green); }
     .stat-item b.gold { color: var(--gold); }
@@ -128,70 +81,44 @@
     .cta { display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; }
     .btn-tg-main, .btn-set-offer {
       flex: 1; min-width: 170px; max-width: 280px; padding: 13px 16px; border-radius: var(--radius-md);
-      font-weight: 800; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-weight: 800; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; border: none;
     }
     .btn-tg-main { background: linear-gradient(135deg, #006699, #0099dd); color: #fff; }
     .btn-set-offer { background: linear-gradient(135deg, #d97706, var(--gold)); color: #090703; }
 
-    /* Grid & Cards */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 15px; }
-
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
-      display: flex; flex-direction: column; position: relative; overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex; flex-direction: column; overflow: hidden;
     }
-    .card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
     .card.selected { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
 
     .img-wrap {
       position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .gift-pattern {
-      position: absolute; inset: 0; opacity: 0.14; pointer-events: none;
-      background-size: 56px 56px;
-    }
-    .gift-art {
-      position: relative; z-index: 2; width: 64%; height: 64%;
-      display: flex; align-items: center; justify-content: center;
-      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
-      transition: transform 0.25s ease;
-    }
-    .img-wrap:hover .gift-art { transform: scale(1.05) translateY(-3px); }
-    .gift-art img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-      border-radius: 16px;
-    }
-    .gift-lottie-overlay {
-      position: absolute; inset: 0; z-index: 3; pointer-events: none;
-      opacity: 0; transition: opacity 0.25s ease;
-    }
-    .gift-lottie-overlay.ready { opacity: 1; }
-    .gift-lottie-overlay svg { width: 100% !important; height: 100% !important; display: block; }
-
+    .gift-svg { width: 66%; height: 66%; filter: drop-shadow(0 18px 26px rgba(0,0,0,.55)); }
     .b-left, .b-right {
       position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 800; z-index: 4; backdrop-filter: blur(10px);
+      font-size: 10.5px; font-weight: 800; backdrop-filter: blur(10px);
     }
-    .b-left { left: 10px; background: rgba(0, 0, 0, 0.72); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .b-right { right: 10px; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .b-left { left: 10px; background: rgba(0,0,0,.72); color: #f1f5f9; border: 1px solid rgba(255,255,255,.14); }
+    .b-right { right: 10px; border: 1px solid rgba(255,255,255,.16); }
 
     .card-body { padding: 13px 13px 14px; display: flex; flex-direction: column; flex: 1; }
     .title-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 9px; gap: 6px; }
-    .title-row h2 { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .title-row h2 { font-size: 17px; font-weight: 800; }
     .price-pill {
       font-size: 12px; font-weight: 900; color: #f8fafc;
-      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 2px 9px; border-radius: 999px; flex-shrink: 0;
+      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+      padding: 2px 9px; border-radius: 999px;
     }
 
     .traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 11px; }
     .trait { background: #0a0c13; border: 1px solid var(--border); border-radius: 11px; padding: 6px 7px; }
     .trait small { display: block; font-size: 9.5px; color: var(--muted); }
-    .trait b { display: block; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 1px 0; }
+    .trait b { display: block; font-size: 11px; margin: 1px 0; }
     .trait em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--cyan); }
 
     .btns { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: auto; }
@@ -200,101 +127,69 @@
       text-align: center; text-decoration: none; cursor: pointer;
     }
     .btn-open { background: #0c0f18; border: 1px solid var(--border-strong); color: #fff; }
-    .btn-buy { background: linear-gradient(135deg, rgba(0, 229, 255, 0.16), rgba(42, 171, 238, 0.2)); border: 1px solid rgba(0, 229, 255, 0.36); color: #fff; }
+    .btn-buy { background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.36); color: #fff; }
     .btn-pick { padding: 10px 13px; background: #0c0f18; border: 1px solid var(--border-strong); color: #fff; font-weight: 900; }
     .card.selected .btn-pick { background: var(--cyan); color: #000; border-color: var(--cyan); }
 
-    /* Modal */
     .modal {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(18px);
+      position: fixed; inset: 0; background: rgba(0,0,0,.95); backdrop-filter: blur(18px);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90;
-      overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+      overflow-y: auto; overscroll-behavior: contain;
     }
     .modal.open { display: flex; }
     .modal-box {
       width: 100%; max-width: 410px; background: var(--surface-2);
       border: 1px solid var(--border-strong); border-radius: 28px; padding: 14px; text-align: center; position: relative;
-      box-shadow: 0 30px 90px #000; overflow: hidden;
     }
     .modal-close {
-      position: absolute; top: 22px; right: 22px; z-index: 15;
-      width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(0, 0, 0, 0.85); color: #fff; font-size: 16px; cursor: pointer;
+      position: absolute; top: 22px; right: 22px; z-index: 5; width: 36px; height: 36px;
+      border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.85); color: #fff; cursor: pointer;
     }
     .modal-stage {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; overflow: hidden; margin-bottom: 12px;
-      position: relative; background: #050609; border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      touch-action: none;
+      display: flex; align-items: center; justify-content: center; border: 1px solid var(--border);
     }
-    .modal-gift-motion {
-      position: relative; z-index: 2; width: 68%; height: 68%;
-      display: flex; align-items: center; justify-content: center;
-      animation: tgModalFloat 3.6s ease-in-out infinite;
-      will-change: transform;
-    }
-    @keyframes tgModalFloat {
+    .modal-stage.animating .gift-svg { animation: floatGift 3.2s ease-in-out infinite; }
+    @keyframes floatGift {
       0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-      50% { transform: translateY(-7px) scale(1.04) rotate(1.5deg); }
-    }
-    .modal-gift-motion img { width: 100%; height: 100%; object-fit: contain; border-radius: 18px; }
-    .modal-status {
-      position: absolute; left: 10px; bottom: 10px; z-index: 6;
-      font-size: 10.5px; font-weight: 700; color: #dbeafe;
-      background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 4px 9px; border-radius: 999px; pointer-events: none;
+      50% { transform: translateY(-10px) scale(1.06) rotate(2deg); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
 
-    /* Bottom Bar */
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(0, 0, 0, 0.96); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      background: rgba(0,0,0,.96); backdrop-filter: blur(22px);
       border-top: 1px solid var(--border-strong); padding: 11px 14px calc(15px + env(safe-area-inset-bottom));
       display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 50;
     }
-    .bar-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-    .bar-info strong { font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-info span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-actions { display: flex; gap: 7px; align-items: center; flex-shrink: 0; }
-    .btn-clear {
-      background: #0c0e16; color: #e2e8f0; border: 1px solid var(--border-strong);
-      font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 999px; cursor: pointer;
-    }
-    .btn-offer {
-      background: linear-gradient(135deg, #006699, #0099dd); color: #fff; border: none;
-      font-size: 12.5px; font-weight: 800; padding: 11px 15px; border-radius: 999px; cursor: pointer;
-      white-space: nowrap;
-    }
+    .bar-info { min-width: 0; flex: 1; }
+    .bar-info strong { display: block; font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-info span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-actions { display: flex; gap: 7px; flex-shrink: 0; }
+    .btn-clear { background: #0c0e16; color: #e2e8f0; border: 1px solid var(--border-strong); font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 999px; cursor: pointer; }
+    .btn-offer { background: linear-gradient(135deg, #006699, #0099dd); color: #fff; border: none; font-size: 12.5px; font-weight: 800; padding: 11px 15px; border-radius: 999px; cursor: pointer; }
 
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-70px);
       background: #080a11; border: 1px solid var(--cyan); color: #fff;
       padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      opacity: 0; transition: 0.25s ease; z-index: 120; pointer-events: none; max-width: 92vw; text-align: center;
+      opacity: 0; transition: .25s ease; z-index: 120; pointer-events: none;
     }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
-  <canvas id="snow-canvas"></canvas>
-  <div class="void-glow"></div>
-
   <div class="wrap">
     <header class="header-card">
       <div class="top-bar">
         <button class="pill-live" type="button" data-copy="crystalmoon.ton">
-          <span class="dot"></span> TON BLOCKCHAIN VERIFIED <span class="verified-badge" aria-hidden="true">✓</span>
+          <span class="dot"></span> TON BLOCKCHAIN VERIFIED
         </button>
-        <button class="flex-btn" type="button" id="shareBtn">🔗 Поделиться</button>
-      </div>
-
-      <div class="avatar-box">
-        <div class="avatar"><img id="userAvatar" alt="tradeid777" /></div>
+        <button class="flex-btn" type="button" id="shareBtn">Поделиться</button>
       </div>
 
       <h1>tradeid777 / gleb</h1>
-      <a id="tgProfileLink" href="#" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777</a>
+      <a href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="tg-link">@tradeid777</a>
 
       <div class="domains">
         <button class="domain-btn" type="button" data-copy="crystalmoon.ton">💎 crystalmoon.ton</button>
@@ -304,29 +199,29 @@
 
       <div class="stats">
         <div class="stat-item"><b id="statTotal">9</b><span>NFT в коллекции</span></div>
-        <div class="stat-item clickable" id="statSetBox" title="Выбрать сет #3636"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
-        <div class="stat-item clickable" id="rateToggleBox" title="Обновить курс"><b class="green" id="gramRate">$...</b><span>Курс GRAM</span></div>
-        <div class="stat-item clickable" id="usdModeBox" title="Переключить режим цены"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
+        <div class="stat-item" id="statSetBox"><b class="gold" id="statSet">4</b><span>Сет #3636</span></div>
+        <div class="stat-item" id="rateToggleBox"><b class="green" id="gramRate">$0.76</b><span>Курс GRAM</span></div>
+        <div class="stat-item" id="usdModeBox"><b id="estUsd">$—</b><span>Оценка выбора</span></div>
       </div>
 
       <div class="cta">
-        <a id="tgChatBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-tg-main">✈️ Связаться в Telegram</a>
-        <button id="setOfferBtn" type="button" class="btn-set-offer">🔥 Оффер на сет #3636</button>
+        <a href="https://t.me/tradeid777" target="_blank" rel="noopener noreferrer" class="btn-tg-main">Связаться в Telegram</a>
+        <button id="setOfferBtn" type="button" class="btn-set-offer">Оффер на сет #3636</button>
       </div>
     </header>
 
     <main id="grid" class="grid"></main>
   </div>
 
-  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div id="modal" class="modal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <button id="modalClose" class="modal-close" type="button" aria-label="Закрыть">✕</button>
-      <div id="mImgBox" class="modal-stage"></div>
+      <div id="mStage" class="modal-stage animating"></div>
       <h3 id="mTitle" style="font-size:20px;font-weight:900;margin-bottom:4px;"></h3>
       <p id="mSub" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></p>
       <div id="mTraits" class="modal-traits"></div>
       <div style="display:flex;gap:8px;">
-        <a id="mOpen" href="#" target="_blank" rel="noopener noreferrer" class="btn-open" style="flex:1;">Открыть в Telegram ↗</a>
+        <a id="mOpen" href="#" target="_blank" rel="noopener noreferrer" class="btn-open" style="flex:1;">Telegram ↗</a>
         <a id="mBuy" href="#" target="_blank" rel="noopener noreferrer" class="btn-buy" style="flex:1;">Купить</a>
       </div>
     </div>
@@ -343,17 +238,11 @@
     </div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">Скопировано</div>
+  <div id="toast" class="toast">Скопировано</div>
 
   <script>
     (() => {
-      const H = "https://";
       const TG_USER = "tradeid777";
-      const TG_BASE = `${H}t.me/`;
-      const TG_NFT = `${TG_BASE}nft/`;
-      const CDN_GIFT = `${H}nft.fragment.com/gift/`;
-      const STORAGE_KEY = "tradeid777_picked_nft_v10";
-
       const BG_GRADIENTS = {
         "Black": "radial-gradient(circle at 50% 45%, #1d212e 0%, #030406 100%)",
         "Neon Blue": "radial-gradient(circle at 50% 45%, #2f49d4 0%, #0c0e26 100%)",
@@ -362,238 +251,94 @@
         "Electric Indigo": "radial-gradient(circle at 50% 45%, #3f36a3 0%, #0b0a21 100%)",
         "Navy Blue": "radial-gradient(circle at 50% 45%, #12243b 0%, #03060c 100%)"
       };
-
       const BG_BADGE = {
-        "Black": { bg: "rgba(18, 20, 26, 0.85)", fg: "#e5e7eb", border: "rgba(255,255,255,0.18)" },
-        "Neon Blue": { bg: "rgba(28, 38, 92, 0.84)", fg: "#e0e7ff", border: "rgba(165,180,252,0.3)" },
-        "Gunmetal": { bg: "rgba(42, 49, 61, 0.86)", fg: "#e5e7eb", border: "rgba(209,213,219,0.28)" },
-        "French Violet": { bg: "rgba(63, 24, 99, 0.86)", fg: "#f3e8ff", border: "rgba(216,180,254,0.3)" },
-        "Electric Indigo": { bg: "rgba(44, 38, 107, 0.86)", fg: "#e0e7ff", border: "rgba(199,210,254,0.3)" },
-        "Navy Blue": { bg: "rgba(15, 31, 52, 0.86)", fg: "#dbeafe", border: "rgba(147,197,253,0.28)" }
+        "Black": { bg: "rgba(18,20,26,.85)", fg: "#e5e7eb" },
+        "Neon Blue": { bg: "rgba(28,38,92,.85)", fg: "#e0e7ff" },
+        "Gunmetal": { bg: "rgba(42,49,61,.85)", fg: "#e5e7eb" },
+        "French Violet": { bg: "rgba(63,24,99,.85)", fg: "#f3e8ff" },
+        "Electric Indigo": { bg: "rgba(44,38,107,.85)", fg: "#e0e7ff" },
+        "Navy Blue": { bg: "rgba(15,31,52,.85)", fg: "#dbeafe" }
+      };
+      const SVG_ART = {
+        socks: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M52 20h28v44c0 18-10 34-28 34-15 0-26-9-26-21 0-10 8-16 17-15l9 1V20z" fill="#e2e8f0"/><path d="M52 20h28v13H52z" fill="#38bdf8"/><circle cx="42" cy="77" r="7" fill="#00e5ff"/></svg>',
+        lolpop: '<svg class="gift-svg" viewBox="0 0 120 120"><rect x="56" y="64" width="8" height="40" rx="4" fill="#e2e8f0"/><circle cx="60" cy="46" r="28" fill="#f472b6"/><circle cx="60" cy="46" r="17" fill="#00e5ff"/><circle cx="60" cy="46" r="7" fill="#ffd166"/></svg>',
+        book: '<svg class="gift-svg" viewBox="0 0 120 120"><rect x="26" y="20" width="68" height="80" rx="8" fill="#f8fafc"/><rect x="34" y="20" width="14" height="80" fill="#ef4444"/><rect x="56" y="36" width="28" height="8" rx="4" fill="#0f172a"/><rect x="56" y="52" width="20" height="6" rx="3" fill="#64748b"/></svg>',
+        rocket: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M60 16c18 14 24 38 18 60H42c-6-22 0-46 18-60z" fill="#f8fafc"/><circle cx="60" cy="52" r="10" fill="#00e5ff"/><path d="M44 76l-14 16 16-4zM76 76l14 16-16-4z" fill="#f59e0b"/><path d="M52 78h16l-8 24z" fill="#fb7185"/></svg>',
+        lamp: '<svg class="gift-svg" viewBox="0 0 120 120"><ellipse cx="60" cy="68" rx="32" ry="15" fill="#ffd166"/><path d="M30 66c-6-10 2-22 14-22h36l12-12 8 8-12 18H30z" fill="#fbbf24"/><circle cx="60" cy="30" r="8" fill="#00e5ff"/></svg>',
+        snoop: '<svg class="gift-svg" viewBox="0 0 120 120"><circle cx="60" cy="62" r="28" fill="#94a3b8"/><rect x="30" y="50" width="60" height="14" rx="5" fill="#09090b"/><path d="M44 78q16 10 32 0" stroke="#09090b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>',
+        flame: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M60 16c14 18 28 32 28 52a28 28 0 0 1-56 0c0-15 8-27 16-36 0 10 5 15 12-16z" fill="#00e5ff"/><path d="M60 48c8 9 14 17 14 27a14 14 0 0 1-28 0c0-7 4-13 14-27z" fill="#e0f2fe"/></svg>',
+        panda: '<svg class="gift-svg" viewBox="0 0 120 120"><circle cx="34" cy="36" r="13" fill="#111827"/><circle cx="86" cy="36" r="13" fill="#111827"/><circle cx="60" cy="64" r="32" fill="#f8fafc"/><ellipse cx="47" cy="60" rx="8" ry="10" fill="#111827"/><ellipse cx="73" cy="60" rx="8" ry="10" fill="#111827"/><circle cx="60" cy="72" r="5" fill="#111827"/></svg>',
+        bowtie: '<svg class="gift-svg" viewBox="0 0 120 120"><path d="M22 36l38 24-38 24z" fill="#ec4899"/><path d="M98 36L60 60l38 24z" fill="#ec4899"/><rect x="52" y="48" width="16" height="24" rx="4" fill="#ffd166"/></svg>'
       };
 
       const ITEMS = [
-        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", emoji: "🧦" },
-        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", emoji: "🍭" },
-        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", emoji: "📕" },
-        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", emoji: "🚀" },
-        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", emoji: "🪔" },
-        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", emoji: "🕶️" },
-        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", emoji: "🔥" },
-        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", emoji: "🐼" },
-        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", emoji: "🎀" }
+        { id: 1, slug: "FreshSocks-3636", n: "Fresh Socks", num: "3636", gram: 77, s3636: true, tag: "Black • SET #3636", bg: "Black", bgP: "1.5%", m: "Space Merc", mP: "1.5%", sym: "Cocktail", symP: "0.5%", art: "socks" },
+        { id: 2, slug: "LolPop-3636", n: "Lol Pop", num: "3636", gram: 26, s3636: true, tag: "SET #3636", bg: "Neon Blue", bgP: "2%", m: "Refresh", mP: "1.2%", sym: "Coconut", symP: "0.3%", art: "lolpop" },
+        { id: 3, slug: "TimelessBook-3636", n: "Timeless Book", num: "3636", gram: 18, s3636: true, tag: "SET #3636", bg: "Gunmetal", bgP: "1.5%", m: "Crazy Book", mP: "2%", sym: "Cicada", symP: "0.6%", art: "book" },
+        { id: 4, slug: "StellarRocket-3636", n: "Stellar Rocket", num: "3636", gram: 21, s3636: true, tag: "SET #3636", bg: "French Violet", bgP: "1.2%", m: "Popsicle", mP: "3%", sym: "Baseball Cap", symP: "0.5%", art: "rocket" },
+        { id: 5, slug: "MirageLamp-192", n: "Mirage Lamp", num: "192", gram: 58, s3636: false, tag: "Low Mint #192", bg: "Navy Blue", bgP: "1.5%", m: "Genie", mP: "1%", sym: "Moon", symP: "1.4%", art: "lamp" },
+        { id: 6, slug: "SnoopDogg-7879", n: "Snoop Dogg", num: "7879", gram: 51, s3636: false, tag: "Black • Collab", bg: "Black", bgP: "1%", m: "Iconic Dude", mP: "3%", sym: "Dessert", symP: "0.4%", art: "snoop" },
+        { id: 7, slug: "ChillFlame-3434", n: "Chill Flame", num: "3434", gram: 32, s3636: false, tag: "Double #3434", bg: "Neon Blue", bgP: "1.5%", m: "Ice Fire", mP: "1.8%", sym: "Spark", symP: "1.5%", art: "flame" },
+        { id: 8, slug: "PoolFloat-8787", n: "Pool Float", num: "8787", gram: 17, s3636: false, tag: "Double #8787", bg: "Electric Indigo", bgP: "1.2%", m: "Giant Panda", mP: "2.5%", sym: "Flower Sun", symP: "0.5%", art: "panda" },
+        { id: 9, slug: "BowTie-7876", n: "Bow Tie", num: "7876", gram: 34, s3636: false, tag: "Rare #7876", bg: "Electric Indigo", bgP: "1.5%", m: "Velvet", mP: "1.5%", sym: "Diamond", symP: "1.1%", art: "bowtie" }
       ];
 
-      let lottieReady = false, modalAnim = null, gramUsd = 0.76, showUsdMode = true, scrollY = 0;
-      const picked = new Set(loadPicked());
-      const animCache = new Map();
-
+      let gramUsd = 0.76, showUsd = true, scrollY = 0;
+      const picked = new Set();
       const grid = document.getElementById("grid");
-      const selTxt = document.getElementById("selTxt");
-      const selPreview = document.getElementById("selPreview");
-      const estUsdEl = document.getElementById("estUsd");
-      const clearBtn = document.getElementById("clearBtn");
       const modal = document.getElementById("modal");
 
-      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      const fmtPrice = (gram) => (showUsdMode && typeof gramUsd === "number")
-        ? `$${Math.round(gram * gramUsd)}`
-        : `${gram} GRAM`;
-
-      function patternSvg(emoji) {
-        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56'><text x='8' y='34' font-size='22'>${emoji}</text></svg>`;
-        return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-      }
-
-      function loadPicked() {
-        try {
-          const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-          return Array.isArray(arr) ? arr.filter((id) => ITEMS.some((it) => it.id === id)) : [];
-        } catch { return []; }
-      }
-      function savePicked() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...picked])); } catch {} }
-
-      function toast(msg) {
+      const toast = (msg) => {
         const el = document.getElementById("toast");
         el.textContent = msg; el.classList.add("show");
-        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+      };
+
+      const copyTxt = async (text, label) => {
+        try { await navigator.clipboard.writeText(text); } catch {}
+        toast(label || `Скопировано: ${text}`);
+      };
+
+      const fmtPrice = (gram) => showUsd ? `$${Math.round(gram * gramUsd)}` : `${gram} GRAM`;
+
+      function updateBar() {
+        const sel = ITEMS.filter((x) => picked.has(x.id));
+        document.getElementById("selTxt").textContent = `Выбрано: ${sel.length} NFT`;
+        document.getElementById("clearBtn").style.display = sel.length ? "inline-flex" : "none";
+        const total = sel.reduce((s, x) => s + x.gram, 0);
+        document.getElementById("selPreview").textContent = sel.length
+          ? `${total} GRAM (~$${Math.round(total * gramUsd)}) • ${sel.map((x) => `${x.n} #${x.num}`).join(", ")}`
+          : "Нажмите + на карточках для оффера";
+        document.getElementById("estUsd").textContent = sel.length
+          ? (showUsd ? `$${Math.round(total * gramUsd)}` : `${total} GRAM`)
+          : "$—";
       }
 
-      async function copyTxt(text, label) {
-        try {
-          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-          else {
-            const ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
-            document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-          }
-          toast(label || `Скопировано: ${text}`);
-        } catch { toast("Не удалось скопировать"); }
-      }
-
-      function fetchWithTimeout(url, ms = 2200) {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), ms);
-        return fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
-      }
-
-      async function gunzipToJson(buf) {
-        if (typeof DecompressionStream !== "function") return null;
-        try {
-          const ds = new DecompressionStream("gzip");
-          const stream = new Response(buf).body.pipeThrough(ds);
-          const text = await new Response(stream).text();
-          return JSON.parse(text);
-        } catch { return null; }
-      }
-
-      async function getAnim(slugLower) {
-        if (animCache.has(slugLower)) return animCache.get(slugLower);
-        const candidates = [
-          `${CDN_GIFT}${slugLower}.tgs`,
-          `${CDN_GIFT}${slugLower}.lottie.json`
-        ];
-        for (const url of candidates) {
-          try {
-            const res = await fetchWithTimeout(url, 1800);
-            if (!res.ok) continue;
-            if (url.endsWith(".tgs")) {
-              const data = await gunzipToJson(await res.arrayBuffer());
-              if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
-            } else {
-              const data = await res.json();
-              if (data && Array.isArray(data.layers)) { animCache.set(slugLower, data); return data; }
-            }
-          } catch {}
-        }
-        animCache.set(slugLower, null);
-        return null;
-      }
-
-      function destroyAnim(inst) { if (inst && typeof inst.destroy === "function") { try { inst.destroy(); } catch {} } }
-
-      async function tryModalLottie(container, slugLower, motionEl, badge) {
-        if (!lottieReady || !window.lottie) {
-          badge.textContent = "TG Motion • 60fps";
-          return;
-        }
-        const data = await getAnim(slugLower);
-        if (!data || !container.isConnected || !modal.classList.contains("open")) {
-          badge.textContent = "TG Motion • 60fps";
-          return;
-        }
-        const layer = document.createElement("div");
-        layer.className = "gift-lottie-overlay";
-        container.appendChild(layer);
-        const inst = window.lottie.loadAnimation({
-          container: layer,
-          renderer: "svg",
-          loop: true,
-          autoplay: true,
-          rendererSettings: { preserveAspectRatio: "xMidYMid slice" },
-          animationData: typeof structuredClone === "function" ? structuredClone(data) : JSON.parse(JSON.stringify(data))
-        });
-        const reveal = () => {
-          layer.classList.add("ready");
-          if (motionEl) motionEl.style.opacity = "0";
-          badge.textContent = "Lottie • 60fps";
-        };
-        inst.addEventListener("DOMLoaded", reveal);
-        inst.addEventListener("enterFrame", reveal);
-        destroyAnim(modalAnim);
-        modalAnim = inst;
-      }
-
-      function updateSelectionBar() {
-        const selectedItems = ITEMS.filter((x) => picked.has(x.id));
-        selTxt.textContent = `Выбрано: ${selectedItems.length} NFT`;
-        clearBtn.style.display = selectedItems.length ? "inline-flex" : "none";
-        const totalGram = selectedItems.reduce((sum, x) => sum + x.gram, 0);
-
-        if (!selectedItems.length) {
-          selPreview.textContent = "Нажмите + на карточках для оффера";
-          estUsdEl.textContent = "$—";
-          return;
-        }
-        const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(totalGram * gramUsd)})` : "";
-        selPreview.textContent = `${totalGram} GRAM${usdPart} • ${selectedItems.map((x) => `${x.n} #${x.num}`).join(", ")}`;
-        estUsdEl.textContent = showUsdMode && typeof gramUsd === "number"
-          ? `$${Math.round(totalGram * gramUsd).toLocaleString("en-US")}`
-          : `${totalGram} GRAM`;
-      }
-
-      function attachTilt(stage, motionEl) {
-        let active = false;
-        const move = (clientX, clientY) => {
-          const r = stage.getBoundingClientRect();
-          const dx = (clientX - (r.left + r.width / 2)) / (r.width / 2);
-          const dy = (clientY - (r.top + r.height / 2)) / (r.height / 2);
-          motionEl.style.animation = "none";
-          motionEl.style.transform = `translate3d(${dx * 10}px, ${dy * 10}px, 0) rotateX(${-dy * 14}deg) rotateY(${dx * 14}deg) scale(1.06)`;
-        };
-        stage.addEventListener("pointerdown", (e) => { active = true; move(e.clientX, e.clientY); });
-        stage.addEventListener("pointermove", (e) => { if (active) move(e.clientX, e.clientY); });
-        const reset = () => {
-          active = false;
-          motionEl.style.transform = "";
-          motionEl.style.animation = "";
-        };
-        stage.addEventListener("pointerup", reset);
-        stage.addEventListener("pointercancel", reset);
-        stage.addEventListener("pointerleave", reset);
-      }
-
-      function openModal(item, meta) {
-        scrollY = window.scrollY || window.pageYOffset || 0;
+      function openModal(item) {
+        scrollY = window.scrollY || 0;
         document.body.style.top = `-${scrollY}px`;
         document.body.classList.add("modal-open");
 
-        const box = document.getElementById("mImgBox");
-        destroyAnim(modalAnim); modalAnim = null;
-        box.innerHTML = "";
-        box.style.background = meta.bgStyle;
+        const stage = document.getElementById("mStage");
+        stage.style.background = BG_GRADIENTS[item.bg];
+        stage.innerHTML = SVG_ART[item.art];
 
-        const pat = document.createElement("div");
-        pat.className = "gift-pattern";
-        pat.style.backgroundImage = patternSvg(item.emoji);
-        box.appendChild(pat);
-
-        const motionEl = document.createElement("div");
-        motionEl.className = "modal-gift-motion";
-        const img = document.createElement("img");
-        img.referrerPolicy = "no-referrer";
-        img.alt = `${item.n} #${item.num}`;
-        img.src = meta.imgUrl;
-        img.onerror = () => {
-          img.onerror = () => { img.replaceWith(makeEmojiFallback(item.emoji)); };
-          img.src = `${CDN_GIFT}${item.slug.toLowerCase()}.jpg`;
-        };
-        motionEl.appendChild(img);
-        box.appendChild(motionEl);
-        attachTilt(box, motionEl);
-
-        const badge = document.createElement("div");
-        badge.className = "modal-status";
-        badge.textContent = "TG Motion • 60fps";
-        box.appendChild(badge);
-
-        const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(item.gram * gramUsd)})` : "";
+        const nftUrl = `https://t.me/nft/${item.slug}`;
+        const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${item.n} #${item.num} (${item.gram} GRAM) — ${nftUrl}`)}`;
         document.getElementById("mTitle").textContent = `${item.n} #${item.num}`;
-        document.getElementById("mSub").textContent = `Оценка: ${item.gram} GRAM${usdPart}`;
+        document.getElementById("mSub").textContent = `Оценка: ${item.gram} GRAM (~$${Math.round(item.gram * gramUsd)})`;
         document.getElementById("mTraits").innerHTML =
-          `<div class="trait"><small>Модель</small><b>${esc(item.m)}</b><em>${esc(item.mP)}</em></div>` +
-          `<div class="trait"><small>Фон</small><b>${esc(item.bg)}</b><em>${esc(item.bgP)}</em></div>` +
-          `<div class="trait"><small>Узор</small><b>${esc(item.sym)}</b><em>${esc(item.symP)}</em></div>`;
-        document.getElementById("mOpen").href = meta.nftUrl;
-        document.getElementById("mBuy").href = meta.buyUrl;
+          `<div class="trait"><small>Модель</small><b>${item.m}</b><em>${item.mP}</em></div>` +
+          `<div class="trait"><small>Фон</small><b>${item.bg}</b><em>${item.bgP}</em></div>` +
+          `<div class="trait"><small>Узор</small><b>${item.sym}</b><em>${item.symP}</em></div>`;
+        document.getElementById("mOpen").href = nftUrl;
+        document.getElementById("mBuy").href = buyUrl;
         modal.scrollTop = 0;
         modal.classList.add("open");
-
-        tryModalLottie(box, item.slug.toLowerCase(), motionEl, badge);
       }
 
       function closeModal() {
         modal.classList.remove("open");
-        destroyAnim(modalAnim); modalAnim = null;
         if (document.body.classList.contains("modal-open")) {
           document.body.classList.remove("modal-open");
           document.body.style.top = "";
@@ -601,214 +346,83 @@
         }
       }
 
-      function makeEmojiFallback(emoji) {
-        const span = document.createElement("div");
-        span.textContent = emoji;
-        span.style.cssText = "font-size:88px;line-height:1;user-select:none;";
-        return span;
-      }
-
       function draw() {
         grid.innerHTML = "";
-        const frag = document.createDocumentFragment();
         ITEMS.forEach((it) => {
-          const low = it.slug.toLowerCase();
-          const nftUrl = `${TG_NFT}${it.slug}`;
-          const imgUrl = `${CDN_GIFT}${low}.webp`;
-          const buyUrl = `${TG_BASE}${TG_USER}?text=${encodeURIComponent(`Здравствуйте! Интересует ${it.n} #${it.num} (${it.gram} GRAM) — ${nftUrl}`)}`;
           const isSel = picked.has(it.id);
-          const bgStyle = BG_GRADIENTS[it.bg] || "#050609";
-          const bd = BG_BADGE[it.bg] || { bg: "rgba(18,20,26,0.85)", fg: "#e5e7eb", border: "rgba(255,255,255,0.18)" };
+          const bd = BG_BADGE[it.bg];
+          const nftUrl = `https://t.me/nft/${it.slug}`;
+          const buyUrl = `https://t.me/${TG_USER}?text=${encodeURIComponent(`Интересует ${it.n} #${it.num} (${it.gram} GRAM) — ${nftUrl}`)}`;
 
           const card = document.createElement("article");
           card.className = `card${isSel ? " selected" : ""}`;
-
-          const wrap = document.createElement("div");
-          wrap.className = "img-wrap";
-          wrap.style.background = bgStyle;
-          wrap.innerHTML =
-            `<div class="gift-pattern" style="background-image:${patternSvg(it.emoji)}"></div>` +
-            `<span class="b-left">${esc(it.tag)}</span>` +
-            `<span class="b-right" style="background:${bd.bg};color:${bd.fg};border-color:${bd.border};">${esc(it.bg)}</span>`;
-
-          const art = document.createElement("div");
-          art.className = "gift-art";
-          const im = document.createElement("img");
-          im.referrerPolicy = "no-referrer"; im.loading = "lazy";
-          im.alt = `${it.n} #${it.num}`; im.src = imgUrl;
-          im.onerror = () => {
-            im.onerror = () => { im.replaceWith(makeEmojiFallback(it.emoji)); };
-            im.src = `${CDN_GIFT}${low}.jpg`;
-          };
-          art.appendChild(im);
-          wrap.appendChild(art);
-          wrap.addEventListener("click", () => openModal(it, { imgUrl, nftUrl, buyUrl, bgStyle }));
-
-          const body = document.createElement("div");
-          body.className = "card-body";
-          body.innerHTML =
-            `<div class="title-row"><h2>${esc(it.n)}</h2><span class="price-pill">${esc(fmtPrice(it.gram))}</span></div>` +
-            `<div class="traits">` +
-              `<div class="trait"><small>Модель</small><b>${esc(it.m)}</b><em>${esc(it.mP)}</em></div>` +
-              `<div class="trait"><small>Фон</small><b>${esc(it.bg)}</b><em>${esc(it.bgP)}</em></div>` +
-              `<div class="trait"><small>Узор</small><b>${esc(it.sym)}</b><em>${esc(it.symP)}</em></div>` +
+          card.innerHTML =
+            `<div class="img-wrap" style="background:${BG_GRADIENTS[it.bg]}">` +
+              `<span class="b-left">${it.tag}</span>` +
+              `<span class="b-right" style="background:${bd.bg};color:${bd.fg}">${it.bg}</span>` +
+              SVG_ART[it.art] +
             `</div>` +
-            `<div class="btns">` +
-              `<a class="btn-open" href="${esc(nftUrl)}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>` +
-              `<a class="btn-buy" href="${esc(buyUrl)}" target="_blank" rel="noopener noreferrer">Купить</a>` +
-              `<button class="btn-pick" type="button" aria-label="Выбрать NFT">${isSel ? "✓" : "+"}</button>` +
+            `<div class="card-body">` +
+              `<div class="title-row"><h2>${it.n}</h2><span class="price-pill">${fmtPrice(it.gram)}</span></div>` +
+              `<div class="traits">` +
+                `<div class="trait"><small>Модель</small><b>${it.m}</b><em>${it.mP}</em></div>` +
+                `<div class="trait"><small>Фон</small><b>${it.bg}</b><em>${it.bgP}</em></div>` +
+                `<div class="trait"><small>Узор</small><b>${it.sym}</b><em>${it.symP}</em></div>` +
+              `</div>` +
+              `<div class="btns">` +
+                `<a class="btn-open" href="${nftUrl}" target="_blank" rel="noopener noreferrer">Telegram ↗</a>` +
+                `<a class="btn-buy" href="${buyUrl}" target="_blank" rel="noopener noreferrer">Купить</a>` +
+                `<button class="btn-pick" type="button">${isSel ? "✓" : "+"}</button>` +
+              `</div>` +
             `</div>`;
 
-          const pickBtn = body.querySelector(".btn-pick");
-          pickBtn.addEventListener("click", () => {
+          card.querySelector(".img-wrap").addEventListener("click", () => openModal(it));
+          card.querySelector(".btn-pick").addEventListener("click", () => {
             if (picked.has(it.id)) picked.delete(it.id); else picked.add(it.id);
-            savePicked();
-            card.classList.toggle("selected", picked.has(it.id));
-            pickBtn.textContent = picked.has(it.id) ? "✓" : "+";
-            updateSelectionBar();
+            updateBar(); draw();
           });
-
-          card.append(wrap, body);
-          frag.appendChild(card);
+          grid.appendChild(card);
         });
-        grid.appendChild(frag);
       }
 
-      function sendOffer(list) {
-        const totalGram = list.reduce((s, x) => s + x.gram, 0);
-        const usdPart = typeof gramUsd === "number" ? ` (~$${Math.round(totalGram * gramUsd)})` : "";
-        const lines = list.map((x) => `${x.n} #${x.num} (${x.gram} GRAM) — ${TG_NFT}${x.slug}`).join("\n");
-        const text = `Здравствуйте! Предлагаю оффер ${totalGram} GRAM${usdPart} за:\n${lines}`;
-        copyTxt(text, "Оффер скопирован + открываю TG");
-        window.open(`${TG_BASE}${TG_USER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      }
-
-      document.getElementById("statTotal").textContent = String(ITEMS.length);
-      document.getElementById("statSet").textContent = String(ITEMS.filter((x) => x.s3636).length);
-
-      const avImg = document.getElementById("userAvatar");
-      avImg.src = `${TG_BASE}i/userpic/320/${TG_USER}.jpg`;
-      avImg.onerror = () => { avImg.src = `${TG_BASE}i/userpic/160/${TG_USER}.jpg`; };
-
-      document.getElementById("tgProfileLink").href = `${TG_BASE}${TG_USER}`;
-      document.getElementById("tgChatBtn").href = `${TG_BASE}${TG_USER}`;
-
-      document.getElementById("setOfferBtn").addEventListener("click", () => {
-        const setItems = ITEMS.filter((x) => x.s3636);
-        setItems.forEach((x) => picked.add(x.id));
-        savePicked(); updateSelectionBar(); draw();
-        sendOffer(setItems);
-      });
-
+      document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copyTxt(b.dataset.copy)));
+      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(location.href, "Ссылка скопирована"));
+      document.getElementById("modalClose").addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById("clearBtn").addEventListener("click", () => { picked.clear(); updateBar(); draw(); });
+      document.getElementById("usdModeBox").addEventListener("click", () => { showUsd = !showUsd; updateBar(); draw(); });
       document.getElementById("statSetBox").addEventListener("click", () => {
         ITEMS.filter((x) => x.s3636).forEach((x) => picked.add(x.id));
-        savePicked(); updateSelectionBar(); draw();
-        toast("Сет #3636 выбран");
+        updateBar(); draw(); toast("Сет #3636 выбран");
       });
 
-      document.getElementById("usdModeBox").addEventListener("click", () => {
-        showUsdMode = !showUsdMode;
-        updateSelectionBar(); draw();
-        toast(showUsdMode ? "Цены в USD" : "Цены в GRAM");
-      });
+      const sendOffer = (list) => {
+        const total = list.reduce((s, x) => s + x.gram, 0);
+        const text = `Оффер ${total} GRAM (~$${Math.round(total * gramUsd)}):\n` +
+          list.map((x) => `${x.n} #${x.num} (${x.gram} GRAM)`).join("\n");
+        copyTxt(text, "Оффер скопирован");
+        window.open(`https://t.me/${TG_USER}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      };
 
-      document.querySelectorAll("[data-copy]").forEach((btn) => btn.addEventListener("click", () => copyTxt(btn.dataset.copy)));
-      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(window.location.href, "Ссылка скопирована"));
-      clearBtn.addEventListener("click", () => { picked.clear(); savePicked(); updateSelectionBar(); draw(); });
-
+      document.getElementById("setOfferBtn").addEventListener("click", () => sendOffer(ITEMS.filter((x) => x.s3636)));
       document.getElementById("offerBtn").addEventListener("click", () => {
-        const chosen = ITEMS.filter((x) => picked.has(x.id));
-        if (!chosen.length) {
-          window.open(`${TG_BASE}${TG_USER}`, "_blank", "noopener,noreferrer");
-          return;
-        }
-        sendOffer(chosen);
+        const sel = ITEMS.filter((x) => picked.has(x.id));
+        if (sel.length) sendOffer(sel);
+        else window.open(`https://t.me/${TG_USER}`, "_blank", "noopener,noreferrer");
       });
 
-      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-      document.getElementById("modalClose").addEventListener("click", closeModal);
-      window.addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
-
-      const rateEl = document.getElementById("gramRate");
-      async function loadRate() {
-        const cachedRate = sessionStorage.getItem("gram_usd_rate");
-        if (cachedRate) { gramUsd = Number(cachedRate); rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
-        else { rateEl.textContent = `$${gramUsd.toFixed(2)}`; }
-        try {
-          const r = await fetchWithTimeout(`${H}api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd`, 2500);
-          if (!r.ok) return;
-          const d = await r.json();
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=the-open-network&vs_currencies=usd")
+        .then((r) => r.ok ? r.json() : null)
+        .then((d) => {
           const usd = d?.["the-open-network"]?.usd;
           if (typeof usd === "number") {
-            gramUsd = usd; rateEl.textContent = `$${usd.toFixed(2)}`;
-            sessionStorage.setItem("gram_usd_rate", String(usd));
-            updateSelectionBar(); draw();
+            gramUsd = usd;
+            document.getElementById("gramRate").textContent = `$${usd.toFixed(2)}`;
+            updateBar(); draw();
           }
-        } catch {}
-      }
-      document.getElementById("rateToggleBox").addEventListener("click", () => { loadRate(); toast("Обновляю курс GRAM"); });
-      loadRate();
+        }).catch(() => {});
 
-      const lottieScript = document.createElement("script");
-      lottieScript.src = `${H}cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js`;
-      lottieScript.async = true;
-      lottieScript.onload = () => { lottieReady = true; };
-      document.head.appendChild(lottieScript);
-
-      // Лёгкий снег
-      const snCv = document.getElementById("snow-canvas"), snCx = snCv.getContext("2d");
-      const flakes = [];
-      let rafId = null, windPhase = 0;
-
-      function resizeSnow() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        snCv.width = Math.floor(window.innerWidth * dpr);
-        snCv.height = Math.floor(window.innerHeight * dpr);
-        snCx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener("resize", resizeSnow); resizeSnow();
-
-      for (let i = 0; i < 70; i++) {
-        const depth = Math.random();
-        flakes.push({
-          x: Math.random() * window.innerWidth,
-          y: Math.random() * window.innerHeight,
-          r: 0.9 + depth * 2.5,
-          vy: 0.35 + depth * 1.15,
-          drift: Math.random() * Math.PI * 2,
-          sway: 0.2 + depth * 0.65,
-          speed: 0.008 + depth * 0.013,
-          a: 0.15 + depth * 0.45
-        });
-      }
-
-      function stepSnow() {
-        const w = window.innerWidth, h = window.innerHeight;
-        windPhase += 0.004;
-        const gust = Math.sin(windPhase) * 0.24;
-
-        snCx.clearRect(0, 0, w, h);
-        for (const f of flakes) {
-          f.y += f.vy; f.drift += f.speed; f.x += Math.sin(f.drift) * f.sway + gust * (f.r * 0.2);
-          if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
-          if (f.x > w + 12) f.x = -12;
-          if (f.x < -12) f.x = w + 12;
-
-          snCx.beginPath();
-          snCx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snCx.fillStyle = `rgba(240, 248, 255, ${f.a})`;
-          snCx.fill();
-        }
-        rafId = requestAnimationFrame(stepSnow);
-      }
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { cancelAnimationFrame(rafId); rafId = null; }
-        else if (!rafId) rafId = requestAnimationFrame(stepSnow);
-      });
-
-      rafId = requestAnimationFrame(stepSnow);
-      updateSelectionBar();
+      updateBar();
       draw();
     })();
   </script>
