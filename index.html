@@ -36,6 +36,29 @@
     body { padding: 14px 12px calc(126px + env(safe-area-inset-bottom)); }
     body.modal-open { overflow: hidden; height: 100dvh; }
 
+    #snow-bokeh-layer {
+      position: fixed;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      z-index: 24;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 7px at 12% 18%, rgba(224, 248, 255, 0.28), transparent 70%),
+        radial-gradient(circle 14px at 84% 26%, rgba(0, 229, 255, 0.14), transparent 72%),
+        radial-gradient(circle 5px at 36% 74%, rgba(255, 255, 255, 0.22), transparent 70%),
+        radial-gradient(circle 18px at 68% 82%, rgba(42, 171, 238, 0.12), transparent 75%),
+        radial-gradient(circle 9px at 92% 62%, rgba(255, 209, 102, 0.11), transparent 70%);
+      filter: blur(2px);
+      animation: bokehDrift 26s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes bokehDrift {
+      0% { transform: translate3d(-2%, -1.5%, 0) scale(1); }
+      50% { transform: translate3d(1.5%, 1%, 0) scale(1.03); }
+      100% { transform: translate3d(2.5%, -2%, 0) scale(1.01); }
+    }
+
     #snow-canvas {
       position: fixed;
       inset: 0;
@@ -44,8 +67,6 @@
       z-index: 25;
       pointer-events: none;
       transform: translateZ(0);
-      -webkit-mask-image: radial-gradient(ellipse 115% 108% at 50% 48%, #000 72%, rgba(0,0,0,0.35) 94%, transparent 100%);
-      mask-image: radial-gradient(ellipse 115% 108% at 50% 48%, #000 72%, rgba(0,0,0,0.35) 94%, transparent 100%);
     }
 
     .wrap { max-width: 1060px; margin: 0 auto; position: relative; z-index: 2; }
@@ -64,7 +85,6 @@
       background: rgba(42, 171, 238, 0.09); border: 1px solid rgba(42, 171, 238, 0.32);
       padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
     .verified-badge {
       width: 15px; height: 15px; border-radius: 50%; background: var(--tg-blue); color: #000;
       display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
@@ -225,13 +245,14 @@
   </style>
 </head>
 <body>
+  <div id="snow-bokeh-layer" aria-hidden="true"></div>
   <canvas id="snow-canvas"></canvas>
 
   <div class="wrap">
     <header class="header-card">
       <div class="top-bar">
         <button class="pill-live" type="button" data-copy="crystalmoon.ton">
-          <span class="dot"></span> TON BLOCKCHAIN VERIFIED <span class="verified-badge">✓</span>
+          TON BLOCKCHAIN VERIFIED <span class="verified-badge">✓</span>
         </button>
         <button class="flex-btn" type="button" id="shareBtn">Поделиться</button>
       </div>
@@ -530,10 +551,7 @@
 
       const snowCanvas = document.getElementById("snow-canvas");
       const snowCtx = snowCanvas.getContext("2d");
-      let flakes = [], snowRaf = null, windPhase = 0;
-      let lastScrollY = window.scrollY || 0;
-      let scrollImpulse = 0;
-      let scrollDrift = 0;
+      let flakes = [], snowRaf = null, tClock = 0;
 
       function initSnow() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -543,24 +561,24 @@
         snowCanvas.height = Math.floor(h * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = w < 640 ? 95 : 155;
-        flakes = Array.from({ length: count }, () => {
-          const z = Math.random();
-          const tint = z > 0.82 ? "165, 243, 252" : z > 0.65 ? "224, 242, 254" : "248, 250, 252";
+        const count = w < 640 ? 85 : 140;
+        flakes = Array.from({ length: count }, (_, i) => {
+          const layer = i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
+          const r = layer === 0 ? 0.8 + Math.random() * 1.1 : layer === 1 ? 1.8 + Math.random() * 1.8 : 3.6 + Math.random() * 2.8;
+          const vy = layer === 0 ? 0.25 + Math.random() * 0.45 : layer === 1 ? 0.65 + Math.random() * 0.75 : 1.1 + Math.random() * 1.1;
+          const vxBase = (Math.random() - 0.5) * (layer === 2 ? 0.55 : 0.25);
           return {
+            layer,
             x: Math.random() * w,
             y: Math.random() * h,
-            z,
-            r: 0.7 + z * 3.1,
-            vy: 0.28 + z * 1.25,
-            swayAmp: 0.22 + z * 0.75,
-            swayFreq: 0.004 + z * 0.011,
+            r,
+            vy,
+            vxBase,
+            waveAmp: layer === 2 ? 0.85 : 0.35,
+            waveFreq: 0.004 + Math.random() * 0.008,
             phase: Math.random() * Math.PI * 2,
-            twinkleSpeed: 0.012 + Math.random() * 0.025,
-            twinklePhase: Math.random() * Math.PI * 2,
-            alpha: 0.14 + z * 0.62,
-            tint,
-            sparkle: z > 0.78
+            alpha: layer === 0 ? 0.16 + Math.random() * 0.18 : layer === 1 ? 0.32 + Math.random() * 0.28 : 0.14 + Math.random() * 0.16,
+            hue: layer === 2 ? "125, 249, 255" : "240, 249, 255"
           };
         });
       }
@@ -568,68 +586,38 @@
       function stepSnow() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        windPhase += 0.0028;
-        const baseWind = Math.sin(windPhase) * 0.26 + Math.cos(windPhase * 0.45) * 0.1;
-
-        scrollImpulse *= 0.88;
-        scrollDrift = Math.max(-14, Math.min(14, scrollDrift * 0.9 + scrollImpulse * 0.35));
+        tClock += 0.004;
+        const gust = Math.sin(tClock) * 0.35;
 
         snowCtx.clearRect(0, 0, w, h);
 
         for (const f of flakes) {
-          f.phase += f.swayFreq;
-          f.twinklePhase += f.twinkleSpeed;
+          f.phase += f.waveFreq;
+          f.y += f.vy;
+          f.x += f.vxBase + gust * (0.25 + f.layer * 0.45) + Math.sin(f.phase) * f.waveAmp;
 
-          const shimmer = 0.72 + 0.28 * Math.sin(f.twinklePhase);
-          const parallaxScroll = scrollDrift * (0.18 + f.z * 0.65);
-          f.y += f.vy + parallaxScroll * 0.16;
-          f.x += Math.sin(f.phase) * f.swayAmp + baseWind * (0.35 + f.z * 0.75) - parallaxScroll * 0.04;
+          if (f.y > h + 28) { f.y = -28; f.x = Math.random() * w; }
+          if (f.x > w + 32) f.x = -32;
+          if (f.x < -32) f.x = w + 32;
 
-          if (f.y > h + 20) { f.y = -20; f.x = Math.random() * w; }
-          if (f.y < -20) { f.y = h + 20; f.x = Math.random() * w; }
-          if (f.x > w + 22) f.x = -22;
-          if (f.x < -22) f.x = w + 22;
-
-          const a = Math.min(0.92, f.alpha * shimmer);
-
-          if (f.z > 0.55) {
-            const glowR = f.r * 3.1;
-            const g = snowCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, glowR);
-            g.addColorStop(0, `rgba(${f.tint}, ${a * 0.45})`);
-            g.addColorStop(0.45, `rgba(${f.tint}, ${a * 0.14})`);
-            g.addColorStop(1, `rgba(${f.tint}, 0)`);
+          if (f.layer === 2) {
+            const g = snowCtx.createRadialGradient(f.x, f.y, f.r * 0.15, f.x, f.y, f.r * 2.1);
+            g.addColorStop(0, `rgba(${f.hue}, ${f.alpha * 0.9})`);
+            g.addColorStop(0.55, `rgba(${f.hue}, ${f.alpha * 0.35})`);
+            g.addColorStop(1, `rgba(${f.hue}, 0)`);
             snowCtx.beginPath();
-            snowCtx.arc(f.x, f.y, glowR, 0, Math.PI * 2);
+            snowCtx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
             snowCtx.fillStyle = g;
             snowCtx.fill();
-          }
-
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(${f.tint}, ${a})`;
-          snowCtx.fill();
-
-          if (f.sparkle && shimmer > 0.92) {
-            const arm = f.r * 2.4;
-            snowCtx.strokeStyle = `rgba(${f.tint}, ${a * 0.55})`;
-            snowCtx.lineWidth = 0.65;
+          } else {
             snowCtx.beginPath();
-            snowCtx.moveTo(f.x - arm, f.y);
-            snowCtx.lineTo(f.x + arm, f.y);
-            snowCtx.moveTo(f.x, f.y - arm);
-            snowCtx.lineTo(f.x, f.y + arm);
-            snowCtx.stroke();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(${f.hue}, ${f.alpha})`;
+            snowCtx.fill();
           }
         }
         snowRaf = requestAnimationFrame(stepSnow);
       }
-
-      window.addEventListener("scroll", () => {
-        const y = window.scrollY || 0;
-        const dy = y - lastScrollY;
-        lastScrollY = y;
-        scrollImpulse += Math.max(-28, Math.min(28, dy * 0.45));
-      }, { passive: true });
 
       window.addEventListener("resize", initSnow, { passive: true });
       document.addEventListener("visibilitychange", () => {
