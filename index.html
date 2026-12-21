@@ -30,11 +30,10 @@
       color: var(--text);
       min-height: 100dvh;
       overflow-x: hidden;
-      overscroll-behavior: none;
+      overscroll-behavior-y: none;
       -webkit-font-smoothing: antialiased;
     }
     body { padding: 14px 12px calc(126px + env(safe-area-inset-bottom)); }
-    body.modal-open { overflow: hidden; height: 100dvh; }
 
     #snow-bokeh-layer {
       position: fixed;
@@ -44,10 +43,10 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle 7px at 12% 18%, rgba(224, 248, 255, 0.18), transparent 70%),
-        radial-gradient(circle 14px at 84% 26%, rgba(0, 229, 255, 0.09), transparent 72%),
-        radial-gradient(circle 5px at 36% 74%, rgba(255, 255, 255, 0.14), transparent 70%),
-        radial-gradient(circle 18px at 68% 82%, rgba(42, 171, 238, 0.08), transparent 75%);
+        radial-gradient(circle 8px at 14% 18%, rgba(224, 248, 255, 0.2), transparent 70%),
+        radial-gradient(circle 16px at 84% 26%, rgba(0, 229, 255, 0.1), transparent 72%),
+        radial-gradient(circle 6px at 36% 74%, rgba(255, 255, 255, 0.16), transparent 70%),
+        radial-gradient(circle 20px at 68% 82%, rgba(42, 171, 238, 0.09), transparent 75%);
       filter: blur(3px);
       animation: bokehDrift 28s ease-in-out infinite alternate;
       will-change: transform;
@@ -81,17 +80,18 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .pill-live {
       font-size: 11px; font-weight: 800; color: #e8f6ff;
-      background: rgba(42, 171, 238, 0.09); border: 1px solid rgba(42, 171, 238, 0.32);
-      padding: 6px 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+      background: rgba(42, 171, 238, 0.1); border: 1px solid rgba(42, 171, 238, 0.36);
+      padding: 6px 12px 6px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 10px;
+      cursor: pointer; text-decoration: none;
     }
-    .verified-badge {
-      width: 15px; height: 15px; border-radius: 50%; background: var(--tg-blue); color: #000;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900;
+    .ig-badge {
+      width: 19px; height: 19px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 0 6px rgba(56, 151, 240, 0.55));
     }
     .flex-btn {
       font-size: 12px; font-weight: 700; color: #fff;
       background: #0c0e16; border: 1px solid var(--border-strong);
-      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer;
     }
 
     .avatar-ring {
@@ -148,8 +148,7 @@
     }
     .gift-photo {
       position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
-      z-index: 2; transition: transform .25s ease;
-      backface-visibility: hidden;
+      z-index: 2; transition: transform .25s ease; backface-visibility: hidden;
     }
     .img-wrap:hover .gift-photo { transform: translate3d(0, 0, 0) scale(1.02); }
     .gift-fallback {
@@ -190,7 +189,7 @@
     .card.selected .btn-pick { background: var(--cyan); color: #000; border-color: var(--cyan); }
 
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,.95); backdrop-filter: blur(18px);
+      position: fixed; inset: 0; background: rgba(0,0,0,.94); backdrop-filter: blur(18px);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 90;
       overscroll-behavior: contain;
     }
@@ -211,8 +210,7 @@
     }
     .modal-stage .gift-photo {
       animation: floatGiftModal 3.8s ease-in-out infinite;
-      will-change: transform;
-      backface-visibility: hidden;
+      will-change: transform; backface-visibility: hidden;
     }
     @keyframes floatGiftModal {
       0%, 100% { transform: translate3d(0, 0, 0); }
@@ -249,9 +247,22 @@
   <div class="wrap">
     <header class="header-card">
       <div class="top-bar">
-        <button class="pill-live" type="button" data-copy="crystalmoon.ton">
-          TON BLOCKCHAIN VERIFIED <span class="verified-badge">✓</span>
-        </button>
+        <a
+          id="tonviewerLink"
+          class="pill-live"
+          href="https://tonviewer.com/UQDMmiGjiF0ZfeeK2elF2oS7hpVabk3kzG2FEA88hbGDySKJ"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Открыть кошелёк в Tonviewer"
+        >
+          <span>TON BLOCKCHAIN VERIFIED</span>
+          <span class="ig-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19">
+              <path fill="#3897f0" d="M12 1.8l2.5 2.1 3.2-.4.9 3.1 2.8 1.6-1.1 3.1 1.1 3.1-2.8 1.6-.9 3.1-3.2-.4L12 22.2l-2.5-2.1-3.2.4-.9-3.1-2.8-1.6 1.1-3.1-1.1-3.1 2.8-1.6.9-3.1 3.2.4L12 1.8z"/>
+              <path fill="#fff" d="M10.6 15.8l-2.9-2.9 1.4-1.4 1.5 1.5 4.3-4.3 1.4 1.4-5.7 5.7z"/>
+            </svg>
+          </span>
+        </a>
         <button class="flex-btn" type="button" id="shareBtn">Поделиться</button>
       </div>
 
@@ -315,6 +326,8 @@
     (() => {
       const H = "https:" + "//";
       const TG_USER = "tradeid777";
+      const WALLET = "UQDMmiGjiF0ZfeeK2elF2oS7hpVabk3kzG2FEA88hbGDySKJ";
+      const TONVIEWER_URL = `https://tonviewer.com/${WALLET}`;
       const TG_BASE = H + ["t", "me"].join(".") + "/";
       const TG_NFT = TG_BASE + "nft/";
       const CDN_GIFT = H + ["nft", "fragment", "com"].join(".") + "/gift/";
@@ -342,6 +355,7 @@
 
       let gramUsd = 0.76;
       let showUsd = false;
+      let savedScrollY = 0;
       const picked = new Set();
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
@@ -382,7 +396,7 @@
       const toast = (msg) => {
         const el = document.getElementById("toast");
         el.textContent = msg; el.classList.add("show");
-        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+        clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
       };
       const copyTxt = async (text, label) => {
         try { await navigator.clipboard.writeText(text); } catch {}
@@ -410,7 +424,7 @@
         img.loading = "eager";
         img.alt = `${item.n} #${item.num}`;
 
-        const chain = [proxyLarge, proxyMed, rawLarge];
+        const chain = [proxyLarge, proxyMed];
         let idx = 0;
         img.onerror = () => {
           idx += 1;
@@ -441,7 +455,7 @@
       }
 
       function openModal(item) {
-        document.body.classList.add("modal-open");
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
         const stage = document.getElementById("mStage");
         stage.innerHTML = "";
         stage.style.background = BG_GRADIENTS[item.bg] || "#050609";
@@ -462,10 +476,11 @@
 
       function closeModal() {
         modal.classList.remove("open");
-        document.body.classList.remove("modal-open");
+        requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
       }
 
       function draw() {
+        const yBefore = window.scrollY || window.pageYOffset || 0;
         grid.innerHTML = "";
         ITEMS.forEach((it) => {
           const isSel = picked.has(it.id);
@@ -480,7 +495,10 @@
           wrap.style.background = BG_GRADIENTS[it.bg] || "#050609";
           wrap.innerHTML = `<span class="b-left">${it.tag}</span><span class="b-right">${it.bg}</span>`;
           attachGiftMedia(wrap, it, false);
-          wrap.addEventListener("click", () => openModal(it));
+          wrap.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openModal(it);
+          });
 
           const body = document.createElement("div");
           body.className = "card-body";
@@ -497,22 +515,44 @@
               `<button class="btn-pick" type="button">${isSel ? "✓" : "+"}</button>` +
             `</div>`;
 
-          body.querySelector(".btn-pick").addEventListener("click", () => {
+          body.querySelector(".btn-pick").addEventListener("click", (e) => {
+            e.stopPropagation();
             if (picked.has(it.id)) picked.delete(it.id); else picked.add(it.id);
             updateBar(); draw();
           });
           card.append(wrap, body);
           grid.appendChild(card);
         });
+        if (yBefore > 0 && Math.abs(window.scrollY - yBefore) > 2) window.scrollTo(0, yBefore);
       }
 
+      document.getElementById("tonviewerLink").addEventListener("click", () => {
+        copyTxt(WALLET, "Адрес кошелька скопирован • Tonviewer");
+      });
+
+      document.getElementById("shareBtn").addEventListener("click", async () => {
+        const sel = ITEMS.filter((x) => picked.has(x.id));
+        const total = sel.reduce((s, x) => s + x.gram, 0);
+        const shareText = sel.length
+          ? `Коллекция tradeid777 / gleb — выбрано ${sel.length} NFT (${total} GRAM, ~$${Math.round(total * gramUsd)}): ${sel.map((x) => `${x.n} #${x.num}`).join(", ")}`
+          : `Коллекция NFT подарков tradeid777 / gleb (9 NFT, сет #3636, цены в GRAM). Кошелёк: ${WALLET}`;
+        const payload = { title: "tradeid777 / gleb — GRAM NFT Vault", text: shareText, url: location.href };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(payload);
+            toast("Отправлено в меню шеринга");
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        copyTxt(`${shareText}\n${location.href}`, "Текст и ссылка скопированы");
+      });
+
       document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", () => copyTxt(b.dataset.copy)));
-      document.getElementById("shareBtn").addEventListener("click", () => copyTxt(location.href, "Ссылка скопирована"));
       document.getElementById("modalClose").addEventListener("click", closeModal);
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-      document.addEventListener("touchmove", (e) => {
-        if (modal.classList.contains("open") && !e.target.closest(".modal-box")) e.preventDefault();
-      }, { passive: false });
       document.getElementById("clearBtn").addEventListener("click", () => { picked.clear(); updateBar(); draw(); });
       document.getElementById("usdModeBox").addEventListener("click", () => {
         showUsd = !showUsd;
@@ -554,28 +594,51 @@
       const snowCtx = snowCanvas.getContext("2d");
       let flakes = [], snowRaf = null, tClock = 0;
 
+      function drawStarFlake(x, y, r, rot, alpha, tint) {
+        snowCtx.save();
+        snowCtx.translate(x, y);
+        snowCtx.rotate(rot);
+        snowCtx.strokeStyle = `rgba(${tint}, ${alpha})`;
+        snowCtx.lineWidth = Math.max(0.7, r * 0.22);
+        snowCtx.lineCap = "round";
+        for (let i = 0; i < 3; i++) {
+          const ang = (i * Math.PI) / 3;
+          const dx = Math.cos(ang) * r;
+          const dy = Math.sin(ang) * r;
+          snowCtx.beginPath();
+          snowCtx.moveTo(-dx, -dy);
+          snowCtx.lineTo(dx, dy);
+          snowCtx.stroke();
+        }
+        snowCtx.restore();
+      }
+
       function initSnow() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = window.innerWidth;
         const h = window.innerHeight;
         snowCanvas.width = Math.floor(w * dpr);
         snowCanvas.height = Math.floor(h * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = w < 640 ? 45 : 75;
+        const count = w < 640 ? 130 : 210;
         flakes = Array.from({ length: count }, (_, i) => {
-          const layer = i % 5 === 0 ? 1 : 0;
+          const kind = i % 6 === 0 ? "star" : i % 4 === 0 ? "glow" : "dot";
+          const r = kind === "star" ? 3.2 + Math.random() * 3.4 : kind === "glow" ? 2.1 + Math.random() * 2.2 : 0.9 + Math.random() * 1.5;
           return {
-            layer,
+            kind,
             x: Math.random() * w,
             y: Math.random() * h,
-            r: layer === 0 ? 0.7 + Math.random() * 1.0 : 1.5 + Math.random() * 1.3,
-            vy: layer === 0 ? 0.25 + Math.random() * 0.45 : 0.55 + Math.random() * 0.65,
-            vxBase: (Math.random() - 0.5) * 0.22,
-            waveAmp: 0.35,
-            waveFreq: 0.004 + Math.random() * 0.006,
+            r,
+            vy: kind === "star" ? 0.55 + Math.random() * 0.75 : 0.35 + Math.random() * 0.95,
+            vxBase: (Math.random() - 0.5) * 0.35,
+            waveAmp: 0.35 + Math.random() * 0.55,
+            waveFreq: 0.004 + Math.random() * 0.008,
             phase: Math.random() * Math.PI * 2,
-            alpha: layer === 0 ? 0.10 + Math.random() * 0.12 : 0.16 + Math.random() * 0.14
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.018,
+            alpha: kind === "star" ? 0.45 + Math.random() * 0.35 : kind === "glow" ? 0.25 + Math.random() * 0.22 : 0.22 + Math.random() * 0.28,
+            tint: i % 9 === 0 ? "125, 249, 255" : "240, 249, 255"
           };
         });
       }
@@ -584,22 +647,35 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
         tClock += 0.004;
-        const gust = Math.sin(tClock) * 0.22;
+        const gust = Math.sin(tClock) * 0.28;
 
         snowCtx.clearRect(0, 0, w, h);
         for (const f of flakes) {
           f.phase += f.waveFreq;
+          f.rot += f.vRot;
           f.y += f.vy;
-          f.x += f.vxBase + gust * (0.2 + f.layer * 0.3) + Math.sin(f.phase) * f.waveAmp;
+          f.x += f.vxBase + gust * (0.25 + f.r * 0.12) + Math.sin(f.phase) * f.waveAmp;
 
-          if (f.y > h + 20) { f.y = -20; f.x = Math.random() * w; }
-          if (f.x > w + 24) f.x = -24;
-          if (f.x < -24) f.x = w + 24;
+          if (f.y > h + 24) { f.y = -24; f.x = Math.random() * w; }
+          if (f.x > w + 28) f.x = -28;
+          if (f.x < -28) f.x = w + 28;
 
-          snowCtx.beginPath();
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          snowCtx.fillStyle = `rgba(235, 246, 255, ${f.alpha})`;
-          snowCtx.fill();
+          if (f.kind === "star") {
+            drawStarFlake(f.x, f.y, f.r, f.rot, f.alpha, f.tint);
+          } else if (f.kind === "glow") {
+            const g = snowCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.4);
+            g.addColorStop(0, `rgba(${f.tint}, ${f.alpha})`);
+            g.addColorStop(1, `rgba(${f.tint}, 0)`);
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r * 2.4, 0, Math.PI * 2);
+            snowCtx.fillStyle = g;
+            snowCtx.fill();
+          } else {
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(${f.tint}, ${f.alpha})`;
+            snowCtx.fill();
+          }
         }
         snowRaf = requestAnimationFrame(stepSnow);
       }
