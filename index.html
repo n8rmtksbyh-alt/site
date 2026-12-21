@@ -41,16 +41,15 @@
       inset: -12%;
       width: 124%;
       height: 124%;
-      z-index: 24;
+      z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle 7px at 12% 18%, rgba(224, 248, 255, 0.28), transparent 70%),
-        radial-gradient(circle 14px at 84% 26%, rgba(0, 229, 255, 0.14), transparent 72%),
-        radial-gradient(circle 5px at 36% 74%, rgba(255, 255, 255, 0.22), transparent 70%),
-        radial-gradient(circle 18px at 68% 82%, rgba(42, 171, 238, 0.12), transparent 75%),
-        radial-gradient(circle 9px at 92% 62%, rgba(255, 209, 102, 0.11), transparent 70%);
-      filter: blur(2px);
-      animation: bokehDrift 26s ease-in-out infinite alternate;
+        radial-gradient(circle 7px at 12% 18%, rgba(224, 248, 255, 0.18), transparent 70%),
+        radial-gradient(circle 14px at 84% 26%, rgba(0, 229, 255, 0.09), transparent 72%),
+        radial-gradient(circle 5px at 36% 74%, rgba(255, 255, 255, 0.14), transparent 70%),
+        radial-gradient(circle 18px at 68% 82%, rgba(42, 171, 238, 0.08), transparent 75%);
+      filter: blur(3px);
+      animation: bokehDrift 28s ease-in-out infinite alternate;
       will-change: transform;
     }
     @keyframes bokehDrift {
@@ -64,12 +63,12 @@
       inset: 0;
       width: 100vw;
       height: 100dvh;
-      z-index: 25;
+      z-index: 1;
       pointer-events: none;
       transform: translateZ(0);
     }
 
-    .wrap { max-width: 1060px; margin: 0 auto; position: relative; z-index: 2; }
+    .wrap { max-width: 1060px; margin: 0 auto; position: relative; z-index: 5; }
 
     .header-card {
       background: linear-gradient(180deg, #090b12 0%, #020305 100%);
@@ -148,9 +147,9 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; background: #050609;
     }
     .gift-photo {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
-      z-index: 2; transition: transform .28s ease;
-      backface-visibility: hidden; -webkit-font-smoothing: antialiased;
+      position: relative; width: 100%; height: 100%; object-fit: contain; display: block;
+      z-index: 2; transition: transform .25s ease;
+      backface-visibility: hidden;
     }
     .img-wrap:hover .gift-photo { transform: translate3d(0, 0, 0) scale(1.02); }
     .gift-fallback {
@@ -214,11 +213,10 @@
       animation: floatGiftModal 3.8s ease-in-out infinite;
       will-change: transform;
       backface-visibility: hidden;
-      -webkit-font-smoothing: antialiased;
     }
     @keyframes floatGiftModal {
       0%, 100% { transform: translate3d(0, 0, 0); }
-      50% { transform: translate3d(0, -5px, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
     }
     .modal-traits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
 
@@ -348,7 +346,7 @@
       const grid = document.getElementById("grid");
       const modal = document.getElementById("modal");
 
-      function hdImg(u, size = 1280, quality = 98) {
+      function hdImg(u, size = 640, quality = 85) {
         return (
           H +
           ["wsrv", "nl"].join(".") +
@@ -360,7 +358,7 @@
 
       const av = document.getElementById("avatarImg");
       const avChain = [
-        hdImg(TG_BASE + "i/userpic/320/" + TG_USER + ".jpg", 512, 98),
+        hdImg(TG_BASE + "i/userpic/320/" + TG_USER + ".jpg", 320, 88),
         TG_BASE + "i/userpic/320/" + TG_USER + ".jpg",
         TG_BASE + "i/userpic/160/" + TG_USER + ".jpg"
       ];
@@ -402,23 +400,26 @@
       function attachGiftMedia(wrap, item, isModal = false) {
         const low = item.slug.toLowerCase();
         const rawLarge = CDN_GIFT + low + ".large.webp";
-        const proxyLarge = hdImg(rawLarge, isModal ? 1400 : 1280, 98);
-        const proxyMed = hdImg(CDN_GIFT + low + ".medium.jpg", 1280, 95);
+        const proxyLarge = hdImg(rawLarge, isModal ? 960 : 640, 85);
+        const proxyMed = hdImg(CDN_GIFT + low + ".medium.jpg", 640, 82);
 
         const img = document.createElement("img");
         img.className = "gift-photo";
         img.referrerPolicy = "no-referrer";
         img.decoding = "async";
-        if (!isModal) img.loading = "lazy";
+        img.loading = "eager";
         img.alt = `${item.n} #${item.num}`;
 
-        const chain = [proxyLarge, rawLarge, proxyMed];
+        const chain = [proxyLarge, proxyMed, rawLarge];
         let idx = 0;
         img.onerror = () => {
           idx += 1;
           if (idx < chain.length) {
             img.src = chain[idx];
           } else {
+            img.onload = null;
+            img.onerror = null;
+            img.src = "";
             img.replaceWith(makeFallback(item.emoji));
           }
         };
@@ -554,31 +555,27 @@
       let flakes = [], snowRaf = null, tClock = 0;
 
       function initSnow() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const w = window.innerWidth;
         const h = window.innerHeight;
         snowCanvas.width = Math.floor(w * dpr);
         snowCanvas.height = Math.floor(h * dpr);
         snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const count = w < 640 ? 85 : 140;
+        const count = w < 640 ? 45 : 75;
         flakes = Array.from({ length: count }, (_, i) => {
-          const layer = i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0;
-          const r = layer === 0 ? 0.8 + Math.random() * 1.1 : layer === 1 ? 1.8 + Math.random() * 1.8 : 3.6 + Math.random() * 2.8;
-          const vy = layer === 0 ? 0.25 + Math.random() * 0.45 : layer === 1 ? 0.65 + Math.random() * 0.75 : 1.1 + Math.random() * 1.1;
-          const vxBase = (Math.random() - 0.5) * (layer === 2 ? 0.55 : 0.25);
+          const layer = i % 5 === 0 ? 1 : 0;
           return {
             layer,
             x: Math.random() * w,
             y: Math.random() * h,
-            r,
-            vy,
-            vxBase,
-            waveAmp: layer === 2 ? 0.85 : 0.35,
-            waveFreq: 0.004 + Math.random() * 0.008,
+            r: layer === 0 ? 0.7 + Math.random() * 1.0 : 1.5 + Math.random() * 1.3,
+            vy: layer === 0 ? 0.25 + Math.random() * 0.45 : 0.55 + Math.random() * 0.65,
+            vxBase: (Math.random() - 0.5) * 0.22,
+            waveAmp: 0.35,
+            waveFreq: 0.004 + Math.random() * 0.006,
             phase: Math.random() * Math.PI * 2,
-            alpha: layer === 0 ? 0.16 + Math.random() * 0.18 : layer === 1 ? 0.32 + Math.random() * 0.28 : 0.14 + Math.random() * 0.16,
-            hue: layer === 2 ? "125, 249, 255" : "240, 249, 255"
+            alpha: layer === 0 ? 0.10 + Math.random() * 0.12 : 0.16 + Math.random() * 0.14
           };
         });
       }
@@ -587,34 +584,22 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
         tClock += 0.004;
-        const gust = Math.sin(tClock) * 0.35;
+        const gust = Math.sin(tClock) * 0.22;
 
         snowCtx.clearRect(0, 0, w, h);
-
         for (const f of flakes) {
           f.phase += f.waveFreq;
           f.y += f.vy;
-          f.x += f.vxBase + gust * (0.25 + f.layer * 0.45) + Math.sin(f.phase) * f.waveAmp;
+          f.x += f.vxBase + gust * (0.2 + f.layer * 0.3) + Math.sin(f.phase) * f.waveAmp;
 
-          if (f.y > h + 28) { f.y = -28; f.x = Math.random() * w; }
-          if (f.x > w + 32) f.x = -32;
-          if (f.x < -32) f.x = w + 32;
+          if (f.y > h + 20) { f.y = -20; f.x = Math.random() * w; }
+          if (f.x > w + 24) f.x = -24;
+          if (f.x < -24) f.x = w + 24;
 
-          if (f.layer === 2) {
-            const g = snowCtx.createRadialGradient(f.x, f.y, f.r * 0.15, f.x, f.y, f.r * 2.1);
-            g.addColorStop(0, `rgba(${f.hue}, ${f.alpha * 0.9})`);
-            g.addColorStop(0.55, `rgba(${f.hue}, ${f.alpha * 0.35})`);
-            g.addColorStop(1, `rgba(${f.hue}, 0)`);
-            snowCtx.beginPath();
-            snowCtx.arc(f.x, f.y, f.r * 2.1, 0, Math.PI * 2);
-            snowCtx.fillStyle = g;
-            snowCtx.fill();
-          } else {
-            snowCtx.beginPath();
-            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            snowCtx.fillStyle = `rgba(${f.hue}, ${f.alpha})`;
-            snowCtx.fill();
-          }
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(235, 246, 255, ${f.alpha})`;
+          snowCtx.fill();
         }
         snowRaf = requestAnimationFrame(stepSnow);
       }
